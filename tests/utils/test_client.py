@@ -311,6 +311,25 @@ class TestCreateLLM:
         llm = create_llm("llmtr")
         assert llm.openai_api_key.get_secret_value() == "llmtr-from-env"
 
+    def test_create_llm_morse(self):
+        """Create LLM with morse preset (OpenAI-compatible inference API)."""
+        llm = create_llm("morse", api_key="morse-test")
+        assert llm.model_name == "z-ai/glm-5.3-flash-uncensored"
+        assert llm.openai_api_base == "https://inference.trymorse.ai/v1"
+
+    def test_create_llm_morse_model_override(self):
+        """A vendor-prefixed model id after the colon is kept whole."""
+        llm = create_llm("morse:deepseek/deepseek-v4.1-flash", api_key="morse-test")
+        assert llm.model_name == "deepseek/deepseek-v4.1-flash"
+        assert llm.openai_api_base == "https://inference.trymorse.ai/v1"
+
+    def test_create_llm_morse_env_key(self, monkeypatch):
+        """Morse key is read from MORSE_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("MORSE_API_KEY", "morse-from-env")
+        llm = create_llm("morse")
+        assert llm.openai_api_key.get_secret_value() == "morse-from-env"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -871,6 +890,14 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://llmtr.com/v1"
         assert preset["default_llm"] == "qwen/qwen3.8-27b-free"
         assert preset["default_embedder"] == "llmtr/embeddingmagibu-200m"
+
+    def test_morse_provider(self):
+        """Morse has its own preset (LLM only, no embedder)."""
+        assert "morse" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["morse"]
+        assert preset["base_url"] == "https://inference.trymorse.ai/v1"
+        assert preset["default_llm"] == "z-ai/glm-5.3-flash-uncensored"
+        assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

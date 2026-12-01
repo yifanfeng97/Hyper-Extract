@@ -169,6 +169,16 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "qwen/qwen3.8-27b-free",
         "default_embedder": "llmtr/embeddingmagibu-200m",
     },
+    # Morse. Private OpenAI-compatible inference API with vendor-prefixed
+    # model ids; the catalog includes uncensored variants such as
+    # "z-ai/glm-5.3-flash-uncensored" next to standard models
+    # (list: GET https://inference.trymorse.ai/v1/models). LLM only here, so
+    # pair it with an OpenAI-compatible embedder.
+    "morse": {
+        "base_url": "https://inference.trymorse.ai/v1",
+        "default_llm": "z-ai/glm-5.3-flash-uncensored",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -234,6 +244,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "cloudgpu": ("CLOUDGPU_API_KEY",),
     "llmbuzz": ("LLM_BUZZ_API_KEY",),
     "llmtr": ("LLMTR_API_KEY",),
+    "morse": ("MORSE_API_KEY",),
 }
 
 
