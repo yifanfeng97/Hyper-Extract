@@ -456,6 +456,61 @@ def test_interactive_init_offers_every_registered_preset(tmp_path, monkeypatch):
     assert "api-route" in menu
 
 
+def test_init_does_not_offer_embedder_only_preset_as_llm(tmp_path, monkeypatch):
+    """assetfeed has no LLM: not in the init menu, and quick init refuses it."""
+    from typer.testing import CliRunner
+
+    from hyperextract.cli.cli import app
+    from hyperextract.cli.commands import config as config_cmd
+
+    cfg_path = _isolate_default_config(tmp_path, monkeypatch)
+    result = CliRunner().invoke(
+        app, ["config", "init", "-p", "assetfeed", "-k", _FAKE_API_KEY]
+    )
+    assert result.exit_code == 1
+    assert "only an embedder" in result.output
+    assert not cfg_path.exists()
+
+    printed: list[str] = []
+    monkeypatch.setattr(
+        config_cmd.console,
+        "print",
+        lambda *a, **k: printed.append(str(a[0]) if a else ""),
+    )
+    monkeypatch.setattr(
+        config_cmd.console, "input", lambda *a, **k: (_ for _ in ()).throw(EOFError)
+    )
+    try:
+        config_cmd.init(provider=None, api_key=None, base_url=None)
+    except EOFError:
+        pass
+    assert "assetfeed" not in "\n".join(printed)
+
+
+def test_embedder_command_accepts_assetfeed(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from hyperextract.cli.cli import app
+
+    cfg_path = _isolate_default_config(tmp_path, monkeypatch)
+    result = CliRunner().invoke(
+        app, [
+            "config",
+            "embedder",
+            "-p",
+            "assetfeed",
+            "-k",
+            _FAKE_API_KEY,
+            "-m",
+            "assetfeed/assetfeed-embed-v1",
+        ]
+    )
+    assert result.exit_code == 0, result.output
+    data = _read_init_toml(cfg_path)
+    assert data["embedder"]["provider"] == "assetfeed"
+    assert data["embedder"]["model"] == "assetfeed/assetfeed-embed-v1"
+
+
 def test_interactive_init_rejects_zero_choice(tmp_path, monkeypatch):
     """`0` must not select the last menu entry via negative indexing."""
     from hyperextract.cli.commands import config as config_cmd
