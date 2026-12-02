@@ -424,6 +424,19 @@ class TestCreateEmbedder:
         assert emb._model == "mistral-embed"
 
 
+    def test_create_embedder_assetfeed(self, monkeypatch):
+        """AssetFeed embedder uses CompatibleEmbeddings; key comes from ASSETFEED_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("ASSETFEED_API_KEY", "af-from-env")
+        emb = create_embedder("assetfeed")
+        assert isinstance(emb, CompatibleEmbeddings)
+        assert emb._model == "assetfeed/assetfeed-embed-v1"
+        assert str(emb._client.base_url).startswith(
+            "https://api.assetfeed.com/api/v1/models"
+        )
+        assert emb._client.api_key == "af-from-env"
+        assert emb._max_batch_size <= 64
+
     def test_create_embedder_orcarouter(self):
         """OrcaRouter embedder uses CompatibleEmbeddings (custom base_url)."""
         emb = create_embedder("orcarouter", api_key="sk-test")
@@ -871,6 +884,13 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://llmtr.com/v1"
         assert preset["default_llm"] == "qwen/qwen3.8-27b-free"
         assert preset["default_embedder"] == "llmtr/embeddingmagibu-200m"
+
+    def test_assetfeed_provider(self):
+        """AssetFeed is an embedder-only preset."""
+        preset = PROVIDER_PRESETS["assetfeed"]
+        assert preset["base_url"] == "https://api.assetfeed.com/api/v1/models"
+        assert preset["default_llm"] is None
+        assert preset["default_embedder"] == "assetfeed/assetfeed-embed-v1"
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

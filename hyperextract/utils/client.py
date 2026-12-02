@@ -169,6 +169,14 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "qwen/qwen3.8-27b-free",
         "default_embedder": "llmtr/embeddingmagibu-200m",
     },
+    # AssetFeed. Embeddings only (OpenAI-format POST {base_url}/embeddings, 1024
+    # dims by default, up to 64 inputs per request). It has no LLM here, so
+    # default_llm is None - pair it with an LLM provider.
+    "assetfeed": {
+        "base_url": "https://api.assetfeed.com/api/v1/models",
+        "default_llm": None,
+        "default_embedder": "assetfeed/assetfeed-embed-v1",
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -234,6 +242,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "cloudgpu": ("CLOUDGPU_API_KEY",),
     "llmbuzz": ("LLM_BUZZ_API_KEY",),
     "llmtr": ("LLMTR_API_KEY",),
+    "assetfeed": ("ASSETFEED_API_KEY",),
 }
 
 
