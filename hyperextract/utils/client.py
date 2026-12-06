@@ -224,6 +224,14 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "glm-5.3",
         "default_embedder": None,
     },
+    # MartLLM. OpenAI-compatible gateway with vendor-prefixed model ids such as
+    # "deepseek/deepseek-v4.1-flash" (list: GET https://api.martllm.com/v1/models).
+    # LLM only here, so pair it with an OpenAI-compatible embedder.
+    "martllm": {
+        "base_url": "https://api.martllm.com/v1",
+        "default_llm": "deepseek/deepseek-v4.1-flash",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -298,6 +306,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "trustedrouter": ("TRUSTEDROUTER_API_KEY",),
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
+    "martllm": ("MARTLLM_API_KEY",),
 }
 
 
