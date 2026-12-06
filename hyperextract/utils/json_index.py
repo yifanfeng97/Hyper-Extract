@@ -101,6 +101,24 @@ def dump_index_json(index: FAISS, folder: str | Path) -> Path:
     return path
 
 
+def remove_index_files(folder: str | Path) -> list[Path]:
+    """Delete saved index files (JSON and legacy pickle) from ``folder``.
+
+    Used when a KA is dumped without a built index: the data on disk has
+    changed, so an index left from an earlier dump no longer matches it and
+    must not be loaded back. Returns the removed paths.
+    """
+    folder = Path(folder)
+    removed = []
+    for name in (INDEX_JSON_NAME, LEGACY_INDEX_NAME, LEGACY_PICKLE_NAME):
+        stale = folder / name
+        if stale.is_file():
+            stale.unlink()
+            removed.append(stale)
+            logger.info("stale_index_removed", path=str(stale))
+    return removed
+
+
 def load_index_json(folder: str | Path, embedder: Any) -> FAISS | None:
     """Load a JSON index and rebuild the FAISS flat index in memory.
 
