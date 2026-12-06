@@ -476,6 +476,7 @@ class TestCreateEmbedder:
         assert emb._model == "mistral-embed"
 
 
+<<<<<<< HEAD
     def test_create_embedder_jina(self):
         """Jina embedder uses CompatibleEmbeddings on the documented endpoint."""
         emb = create_embedder("jina", api_key="jina-test")
@@ -493,6 +494,20 @@ class TestCreateEmbedder:
         monkeypatch.setenv("JINA_API_KEY", "jina-from-env")
         emb = create_embedder("jina")
         assert emb._client.api_key == "jina-from-env"
+=======
+    def test_create_embedder_assetfeed(self, monkeypatch):
+        """AssetFeed embedder uses CompatibleEmbeddings; key comes from ASSETFEED_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("ASSETFEED_API_KEY", "af-from-env")
+        emb = create_embedder("assetfeed")
+        assert isinstance(emb, CompatibleEmbeddings)
+        assert emb._model == "assetfeed/assetfeed-embed-v1"
+        assert str(emb._client.base_url).startswith(
+            "https://api.assetfeed.com/api/v1/models"
+        )
+        assert emb._client.api_key == "af-from-env"
+        assert emb._max_batch_size <= 64
+>>>>>>> pr-215-src
 
     def test_create_embedder_orcarouter(self):
         """OrcaRouter embedder uses CompatibleEmbeddings (custom base_url)."""
@@ -944,6 +959,7 @@ class TestProviderPresets:
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     def test_jina_provider(self):
         """Jina is the embeddings-only preset: an embedder but no LLM."""
         assert "jina" in PROVIDER_PRESETS
@@ -978,6 +994,14 @@ class TestProviderPresets:
         assert preset["default_llm"] == "z-ai/glm-5.3-flash-uncensored"
         assert preset["default_embedder"] is None
 >>>>>>> pr-214-src
+=======
+    def test_assetfeed_provider(self):
+        """AssetFeed is an embedder-only preset."""
+        preset = PROVIDER_PRESETS["assetfeed"]
+        assert preset["base_url"] == "https://api.assetfeed.com/api/v1/models"
+        assert preset["default_llm"] is None
+        assert preset["default_embedder"] == "assetfeed/assetfeed-embed-v1"
+>>>>>>> pr-215-src
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

@@ -31,6 +31,22 @@ he config llm -p api-route -m gpt-6.1-sol
 he config embedder -p openai -m text-embedding-3-small
 ```
 
+### AssetFeed
+
+AssetFeed 只提供嵌入模型，请搭配 LLM 提供方使用。
+将 `ASSETFEED_API_KEY` 设为 [assetfeed.com/api-keys](https://assetfeed.com/api-keys) 中获取的密钥。
+该预设使用 `https://api.assetfeed.com/api/v1/models` 和模型
+`assetfeed/assetfeed-embed-v1`（1024 维；见[模型页面](https://assetfeed.com/models/embeddings)）。使用免费方案额度支付的请求可能被保存最长 24 个月，并用于训练 AssetFeed 模型（[数据政策](https://assetfeed.com/inference-data-policy)）。
+
+```python
+from hyperextract import create_client
+
+llm, emb = create_client(
+    llm="openai",
+    embedder="assetfeed",  # 默认嵌入器：assetfeed/assetfeed-embed-v1
+)
+```
+
 ### CloudGPU
 
 从 [CloudGPU](https://cloudgpu.app/?utm_source=hyper-extract&utm_medium=integration&utm_campaign=202611_seg04_codingagent_api) 获取密钥并设置环境变量 `CLOUDGPU_API_KEY`。
@@ -139,6 +155,7 @@ print(f"节点: {len(graph.nodes)}, 关系: {len(graph.edges)}")
 | **Anthropic** | `he config llm -p anthropic -k sk-ant-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **DeepSeek** | `he config llm -p deepseek -k sk-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **CloudGPU** | `he config init -p cloudgpu -k your-cloudgpu-key` + `he config embedder -p openai -k sk-xxx` |
+| **AssetFeed**（仅嵌入器） | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
 | **vLLM** | `he config init` → 选择「本地 vLLM」 |
 | **混合部署**（LLM=百炼 + Embedding=本地） | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
 

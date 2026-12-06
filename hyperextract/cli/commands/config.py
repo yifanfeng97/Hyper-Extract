@@ -50,6 +50,22 @@ def _provider_lacks_embeddings(provider: str | None) -> bool:
     return _preset_embedder_model(preset) is None
 
 
+def _provider_lacks_llm(provider: str | None) -> bool:
+    """True when a hosted preset is embedder-only (no default LLM model).
+
+    Self-hosted presets (``base_url`` is None, e.g. vllm) are exempt, as in
+    ``_provider_lacks_embeddings``.
+    """
+    from hyperextract.utils.client import PROVIDER_PRESETS
+
+    if not provider or provider not in PROVIDER_PRESETS:
+        return False
+    preset = PROVIDER_PRESETS[provider]
+    if preset.get("base_url") is None:
+        return False
+    return not preset.get("default_llm")
+
+
 def _preset_embedder_model(preset: dict) -> str | None:
     """Return a usable default embedder model, or None for LLM-only presets."""
     model = preset.get("default_embedder")
@@ -360,6 +376,13 @@ def init(
 
     # Quick mode: provider + api_key provided
     if provider and api_key:
+        if _provider_lacks_llm(provider):
+            console.print(
+                f"[red]Provider '{provider}' has no LLM, only an embedder. "
+                f"Run: he config embedder -p {provider} -k ... and "
+                "he config llm -p <llm provider> -k ...[/red]"
+            )
+            raise typer.Exit(1)
         preset = PROVIDER_PRESETS.get(provider, {})
         preset_llm = preset.get("default_llm")
         llm_model = preset_llm or "gpt-4o-mini"
@@ -472,7 +495,8 @@ def init(
     # newly registered provider never silently drops out of this menu.
     listed = {key for key, _name, _url in providers}
     for key in _CANONICAL_PROVIDERS:
-        if key not in listed:
+        # Embedder-only presets are configured with `he config embedder`.
+        if key not in listed and not _provider_lacks_llm(key):
             providers.insert(
                 -1, (key, key, PROVIDER_PRESETS[key].get("base_url") or "自定义地址")
             )

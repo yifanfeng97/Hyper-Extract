@@ -169,7 +169,6 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "qwen/qwen3.8-27b-free",
         "default_embedder": "llmtr/embeddingmagibu-200m",
     },
-<<<<<<< HEAD
     # Jina AI. Embeddings-only preset — the mirror image of the LLM-only ones
     # above. Jina documents that /v1/embeddings "matches the input and output
     # JSON schemas of OpenAI's text-embedding-3-large" (jina.ai/embeddings,
@@ -197,7 +196,7 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "base_url": "https://api.trustedrouter.com/v1",
         "default_llm": "deepseek/deepseek-v4-flash",
         "default_embedder": "openai/text-embedding-3-small",
-=======
+    },
     # Morse. Private OpenAI-compatible inference API with vendor-prefixed
     # model ids; the catalog includes uncensored variants such as
     # "z-ai/glm-5.3-flash-uncensored" next to standard models
@@ -207,7 +206,23 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "base_url": "https://inference.trymorse.ai/v1",
         "default_llm": "z-ai/glm-5.3-flash-uncensored",
         "default_embedder": None,
->>>>>>> pr-214-src
+    },
+    # AssetFeed. Embeddings only (OpenAI-format POST {base_url}/embeddings, 1024
+    # dims by default, up to 64 inputs per request). It has no LLM here, so
+    # default_llm is None - pair it with an LLM provider.
+    "assetfeed": {
+        "base_url": "https://api.assetfeed.com/api/v1/models",
+        "default_llm": None,
+        "default_embedder": "assetfeed/assetfeed-embed-v1",
+    },
+    # TeamoRouter. OpenAI-compatible gateway at https://api.teamorouter.com/v1
+    # for GLM, Kimi, DeepSeek, Qwen, Claude, GPT and Gemini (ids have no vendor
+    # prefix). LLM only — pair it with an OpenAI-compatible embedder.
+    # Key: TEAMOROUTER_API_KEY.
+    "teamorouter": {
+        "base_url": "https://api.teamorouter.com/v1",
+        "default_llm": "glm-5.3",
+        "default_embedder": None,
     },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
@@ -280,11 +295,9 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "cloudgpu": ("CLOUDGPU_API_KEY",),
     "llmbuzz": ("LLM_BUZZ_API_KEY",),
     "llmtr": ("LLMTR_API_KEY",),
-<<<<<<< HEAD
     "trustedrouter": ("TRUSTEDROUTER_API_KEY",),
-=======
     "morse": ("MORSE_API_KEY",),
->>>>>>> pr-214-src
+    "assetfeed": ("ASSETFEED_API_KEY",),
 }
 
 
