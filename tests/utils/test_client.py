@@ -312,6 +312,7 @@ class TestCreateLLM:
         assert llm.openai_api_key.get_secret_value() == "llmtr-from-env"
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     def test_create_llm_jina_raises(self):
         """Jina serves embeddings only; asking for an LLM must fail loudly."""
         with pytest.raises(ValueError, match="embeddings only"):
@@ -341,6 +342,26 @@ class TestCreateLLM:
         llm = create_llm("trustedrouter")
         assert llm.openai_api_key.get_secret_value() == "tr-from-env"
 >>>>>>> pr-212-src
+=======
+    def test_create_llm_morse(self):
+        """Create LLM with morse preset (OpenAI-compatible inference API)."""
+        llm = create_llm("morse", api_key="morse-test")
+        assert llm.model_name == "z-ai/glm-5.3-flash-uncensored"
+        assert llm.openai_api_base == "https://inference.trymorse.ai/v1"
+
+    def test_create_llm_morse_model_override(self):
+        """A vendor-prefixed model id after the colon is kept whole."""
+        llm = create_llm("morse:deepseek/deepseek-v4.1-flash", api_key="morse-test")
+        assert llm.model_name == "deepseek/deepseek-v4.1-flash"
+        assert llm.openai_api_base == "https://inference.trymorse.ai/v1"
+
+    def test_create_llm_morse_env_key(self, monkeypatch):
+        """Morse key is read from MORSE_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("MORSE_API_KEY", "morse-from-env")
+        llm = create_llm("morse")
+        assert llm.openai_api_key.get_secret_value() == "morse-from-env"
+>>>>>>> pr-214-src
 
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
@@ -922,6 +943,7 @@ class TestProviderPresets:
         assert preset["default_embedder"] == "llmtr/embeddingmagibu-200m"
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     def test_jina_provider(self):
         """Jina is the embeddings-only preset: an embedder but no LLM."""
         assert "jina" in PROVIDER_PRESETS
@@ -947,6 +969,15 @@ class TestProviderPresets:
         assert preset["default_llm"] == "deepseek/deepseek-v4-flash"
         assert preset["default_embedder"] == "openai/text-embedding-3-small"
 >>>>>>> pr-212-src
+=======
+    def test_morse_provider(self):
+        """Morse has its own preset (LLM only, no embedder)."""
+        assert "morse" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["morse"]
+        assert preset["base_url"] == "https://inference.trymorse.ai/v1"
+        assert preset["default_llm"] == "z-ai/glm-5.3-flash-uncensored"
+        assert preset["default_embedder"] is None
+>>>>>>> pr-214-src
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

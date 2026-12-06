@@ -459,8 +459,12 @@ def init(
         ("cloudgpu", "CloudGPU", "https://cloudgpu.app/v1"),
         ("llmbuzz", "llm.buzz", "https://api.llm.buzz/api/v1"),
         ("llmtr", "LLMTR", "https://llmtr.com/v1"),
+<<<<<<< HEAD
         ("jina", "Jina AI (仅嵌入)", "https://api.jina.ai/v1"),
         ("trustedrouter", "TrustedRouter", "https://api.trustedrouter.com/v1"),
+=======
+        ("morse", "Morse", "https://inference.trymorse.ai/v1"),
+>>>>>>> pr-214-src
         ("vllm", "本地 vLLM", "自定义地址"),
         ("custom", "其他 OpenAI 兼容接口", "自定义地址"),
     ]
