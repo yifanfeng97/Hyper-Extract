@@ -1,11 +1,6 @@
 # Provider Configuration Guide
 
-<<<<<<< HEAD
-Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, or local vLLM deployments. For embeddings it also supports Jina AI.
-Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, TrustedRouter, or local vLLM deployments.
-=======
-Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, AssetFeed (embeddings), or local vLLM deployments.
->>>>>>> pr-215-src
+Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, TrustedRouter, or local vLLM deployments. For embeddings it also supports Jina AI and AssetFeed.
 
 ---
 
@@ -319,12 +314,9 @@ print(f"Nodes: {len(graph.nodes)}, Edges: {len(graph.edges)}")
 | **Mistral AI** | `he config init -p mistral -k your-mistral-key` |
 | **Moonshot (Kimi)** | `he config llm -p moonshot -k sk-moonshot-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **CloudGPU** | `he config init -p cloudgpu -k your-cloudgpu-key` + `he config embedder -p openai -k sk-xxx` |
-<<<<<<< HEAD
 | **Jina AI** (embedder) | `he config llm -p openai -k sk-xxx` + `he config embedder -p jina -k jina-xxx` |
 | **TrustedRouter** | `he config init -p trustedrouter -k your-trustedrouter-key` |
-=======
 | **AssetFeed** (embedder only) | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
->>>>>>> pr-215-src
 | **vLLM** | `he config init` → select "local vLLM" |
 | **Mixed** (LLM=Bailian, Embedder=vLLM) | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
 

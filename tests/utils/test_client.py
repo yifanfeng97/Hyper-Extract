@@ -202,6 +202,7 @@ class TestCreateLLM:
         monkeypatch.setenv("OLLAMA_API_KEY", "ollama-from-env")
         llm = create_llm("ollama")
         assert llm.openai_api_key.get_secret_value() == "ollama-from-env"
+
     def test_create_llm_cerebras(self):
         """Create LLM with cerebras preset (OpenAI-compatible endpoint)."""
         llm = create_llm("cerebras", api_key="csk-test")
@@ -221,7 +222,6 @@ class TestCreateLLM:
         llm = create_llm("cerebras")
         assert llm.openai_api_key.get_secret_value() == "csk-from-env"
 
-
     def test_create_llm_mistral(self):
         """Create LLM with mistral preset (OpenAI-shaped chat endpoint)."""
         llm = create_llm("mistral", api_key="sk-mistral-test")
@@ -240,7 +240,6 @@ class TestCreateLLM:
         monkeypatch.setenv("MISTRAL_API_KEY", "sk-mistral-from-env")
         llm = create_llm("mistral")
         assert llm.openai_api_key.get_secret_value() == "sk-mistral-from-env"
-
 
     def test_create_llm_moonshot(self):
         """Create LLM with moonshot preset (OpenAI-compatible chat endpoint)."""
@@ -279,6 +278,7 @@ class TestCreateLLM:
         monkeypatch.setenv("CLOUDGPU_API_KEY", "cg-from-env")
         llm = create_llm("cloudgpu")
         assert llm.openai_api_key.get_secret_value() == "cg-from-env"
+
     def test_create_llm_llmbuzz(self):
         """Create LLM with llmbuzz preset (OpenAI-compatible gateway)."""
         llm = create_llm("llmbuzz", api_key="lb-test")
@@ -311,8 +311,6 @@ class TestCreateLLM:
         llm = create_llm("llmtr")
         assert llm.openai_api_key.get_secret_value() == "llmtr-from-env"
 
-<<<<<<< HEAD
-<<<<<<< HEAD
     def test_create_llm_jina_raises(self):
         """Jina serves embeddings only; asking for an LLM must fail loudly."""
         with pytest.raises(ValueError, match="embeddings only"):
@@ -322,7 +320,7 @@ class TestCreateLLM:
         """Naming a model does not conjure a chat endpoint that is not there."""
         with pytest.raises(ValueError, match="embeddings only"):
             create_llm("jina:jina-embeddings-v3", api_key="jina-test")
-=======
+
     def test_create_llm_trustedrouter(self):
         """Create LLM with trustedrouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("trustedrouter", api_key="tr-test")
@@ -341,8 +339,7 @@ class TestCreateLLM:
         monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "tr-from-env")
         llm = create_llm("trustedrouter")
         assert llm.openai_api_key.get_secret_value() == "tr-from-env"
->>>>>>> pr-212-src
-=======
+
     def test_create_llm_morse(self):
         """Create LLM with morse preset (OpenAI-compatible inference API)."""
         llm = create_llm("morse", api_key="morse-test")
@@ -361,7 +358,6 @@ class TestCreateLLM:
         monkeypatch.setenv("MORSE_API_KEY", "morse-from-env")
         llm = create_llm("morse")
         assert llm.openai_api_key.get_secret_value() == "morse-from-env"
->>>>>>> pr-214-src
 
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
@@ -469,14 +465,13 @@ class TestCreateEmbedder:
         emb = create_embedder("ollama", api_key="ollama")
         assert isinstance(emb, CompatibleEmbeddings)
         assert emb._model == "embeddinggemma"
+
     def test_create_embedder_mistral(self):
         """Mistral embedder uses CompatibleEmbeddings on the same endpoint."""
         emb = create_embedder("mistral", api_key="sk-mistral-test")
         assert isinstance(emb, CompatibleEmbeddings)
         assert emb._model == "mistral-embed"
 
-
-<<<<<<< HEAD
     def test_create_embedder_jina(self):
         """Jina embedder uses CompatibleEmbeddings on the documented endpoint."""
         emb = create_embedder("jina", api_key="jina-test")
@@ -494,7 +489,7 @@ class TestCreateEmbedder:
         monkeypatch.setenv("JINA_API_KEY", "jina-from-env")
         emb = create_embedder("jina")
         assert emb._client.api_key == "jina-from-env"
-=======
+
     def test_create_embedder_assetfeed(self, monkeypatch):
         """AssetFeed embedder uses CompatibleEmbeddings; key comes from ASSETFEED_API_KEY."""
         monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
@@ -507,7 +502,6 @@ class TestCreateEmbedder:
         )
         assert emb._client.api_key == "af-from-env"
         assert emb._max_batch_size <= 64
->>>>>>> pr-215-src
 
     def test_create_embedder_orcarouter(self):
         """OrcaRouter embedder uses CompatibleEmbeddings (custom base_url)."""
@@ -908,6 +902,7 @@ class TestProviderPresets:
         assert preset["base_url"] == "http://localhost:11434/v1"
         assert preset["default_llm"] == "gpt-oss:20b"
         assert preset["default_embedder"] == "embeddinggemma"
+
     def test_cerebras_provider(self):
         """Cerebras has its own preset and no embedder (no embeddings API)."""
         assert "cerebras" in PROVIDER_PRESETS
@@ -915,7 +910,6 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://api.cerebras.ai/v1"
         assert preset["default_llm"] == "qwen-3.8-27b"
         assert preset["default_embedder"] is None
-
 
     def test_mistral_provider(self):
         """Mistral has its own preset with an embedder on the same endpoint."""
@@ -925,7 +919,6 @@ class TestProviderPresets:
         assert preset["default_llm"] == "mistral-large-latest"
         assert preset["default_embedder"] == "mistral-embed"
 
-
     def test_moonshot_provider(self):
         """Moonshot has its own preset and no embedder (no embeddings API)."""
         assert "moonshot" in PROVIDER_PRESETS
@@ -934,13 +927,13 @@ class TestProviderPresets:
         assert preset["default_llm"] == "kimi-k3.1-pro"
         assert preset["default_embedder"] is None
 
-
     def test_cloudgpu_provider(self):
         """CloudGPU has its own preset (OpenAI-compatible, LLM only)."""
         assert "cloudgpu" in PROVIDER_PRESETS
         preset = PROVIDER_PRESETS["cloudgpu"]
         assert preset["base_url"] == "https://cloudgpu.app/v1"
         assert preset["default_llm"] == "deepseek-v4.1-flash"
+
     def test_llmbuzz_provider(self):
         """llm.buzz has its own preset (LLM only, no embedder)."""
         assert "llmbuzz" in PROVIDER_PRESETS
@@ -957,9 +950,6 @@ class TestProviderPresets:
         assert preset["default_llm"] == "qwen/qwen3.8-27b-free"
         assert preset["default_embedder"] == "llmtr/embeddingmagibu-200m"
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
     def test_jina_provider(self):
         """Jina is the embeddings-only preset: an embedder but no LLM."""
         assert "jina" in PROVIDER_PRESETS
@@ -976,7 +966,7 @@ class TestProviderPresets:
             assert name in PROVIDER_PRESETS, name
             assert PROVIDER_PRESETS[name]["default_llm"] is None, name
             assert PROVIDER_PRESETS[name]["default_embedder"], name
-=======
+
     def test_trustedrouter_provider(self):
         """TrustedRouter has its own preset with an embedder on the same endpoint."""
         assert "trustedrouter" in PROVIDER_PRESETS
@@ -984,8 +974,7 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://api.trustedrouter.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4-flash"
         assert preset["default_embedder"] == "openai/text-embedding-3-small"
->>>>>>> pr-212-src
-=======
+
     def test_morse_provider(self):
         """Morse has its own preset (LLM only, no embedder)."""
         assert "morse" in PROVIDER_PRESETS
@@ -993,15 +982,13 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://inference.trymorse.ai/v1"
         assert preset["default_llm"] == "z-ai/glm-5.3-flash-uncensored"
         assert preset["default_embedder"] is None
->>>>>>> pr-214-src
-=======
+
     def test_assetfeed_provider(self):
         """AssetFeed is an embedder-only preset."""
         preset = PROVIDER_PRESETS["assetfeed"]
         assert preset["base_url"] == "https://api.assetfeed.com/api/v1/models"
         assert preset["default_llm"] is None
         assert preset["default_embedder"] == "assetfeed/assetfeed-embed-v1"
->>>>>>> pr-215-src
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

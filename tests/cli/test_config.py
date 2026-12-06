@@ -533,7 +533,8 @@ def test_embedder_command_accepts_assetfeed(tmp_path, monkeypatch):
 
     cfg_path = _isolate_default_config(tmp_path, monkeypatch)
     result = CliRunner().invoke(
-        app, [
+        app,
+        [
             "config",
             "embedder",
             "-p",
@@ -542,7 +543,7 @@ def test_embedder_command_accepts_assetfeed(tmp_path, monkeypatch):
             _FAKE_API_KEY,
             "-m",
             "assetfeed/assetfeed-embed-v1",
-        ]
+        ],
     )
     assert result.exit_code == 0, result.output
     data = _read_init_toml(cfg_path)
@@ -664,6 +665,7 @@ def test_native_providers_do_not_borrow_openai_key(tmp_path, monkeypatch):
 
     assert ConfigManager(cfg_path).get_llm_config().api_key == ""
 
+
 def test_get_llm_and_embedder_config_read_ollama_preset(tmp_path, monkeypatch):
     """Ollama resolves OLLAMA_API_KEY and the local base_url for both halves."""
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
@@ -699,6 +701,7 @@ def test_validate_accepts_local_provider_without_api_key(tmp_path, monkeypatch):
 def test_interactive_init_lists_ollama():
     """he config init provider list includes local Ollama."""
 
+
 def test_get_llm_config_reads_cerebras_env_key(tmp_path, monkeypatch):
     """Empty toml api_key must resolve CEREBRAS_API_KEY, ahead of OPENAI_API_KEY."""
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
@@ -715,6 +718,8 @@ def test_get_llm_config_reads_cerebras_env_key(tmp_path, monkeypatch):
 
 def test_interactive_init_lists_cerebras():
     """he config init provider list includes Cerebras."""
+
+
 def test_cloudgpu_is_a_library_preset_with_its_own_key_env():
     """The CLI reads CloudGPU from the library tables, not a copy."""
     from hyperextract.cli import config as cli_config
