@@ -311,6 +311,7 @@ class TestCreateLLM:
         llm = create_llm("llmtr")
         assert llm.openai_api_key.get_secret_value() == "llmtr-from-env"
 
+<<<<<<< HEAD
     def test_create_llm_jina_raises(self):
         """Jina serves embeddings only; asking for an LLM must fail loudly."""
         with pytest.raises(ValueError, match="embeddings only"):
@@ -320,6 +321,26 @@ class TestCreateLLM:
         """Naming a model does not conjure a chat endpoint that is not there."""
         with pytest.raises(ValueError, match="embeddings only"):
             create_llm("jina:jina-embeddings-v3", api_key="jina-test")
+=======
+    def test_create_llm_trustedrouter(self):
+        """Create LLM with trustedrouter preset (OpenAI-compatible gateway)."""
+        llm = create_llm("trustedrouter", api_key="tr-test")
+        assert llm.model_name == "deepseek/deepseek-v4-flash"
+        assert llm.openai_api_base == "https://api.trustedrouter.com/v1"
+
+    def test_create_llm_trustedrouter_model_override(self):
+        """A vendor-prefixed TrustedRouter model id after the colon is kept whole."""
+        llm = create_llm("trustedrouter:anthropic/claude-sonnet-4.5", api_key="tr-test")
+        assert llm.model_name == "anthropic/claude-sonnet-4.5"
+        assert llm.openai_api_base == "https://api.trustedrouter.com/v1"
+
+    def test_create_llm_trustedrouter_env_key(self, monkeypatch):
+        """TrustedRouter key is read from TRUSTEDROUTER_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "tr-from-env")
+        llm = create_llm("trustedrouter")
+        assert llm.openai_api_key.get_secret_value() == "tr-from-env"
+>>>>>>> pr-212-src
 
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
@@ -900,6 +921,7 @@ class TestProviderPresets:
         assert preset["default_llm"] == "qwen/qwen3.8-27b-free"
         assert preset["default_embedder"] == "llmtr/embeddingmagibu-200m"
 
+<<<<<<< HEAD
     def test_jina_provider(self):
         """Jina is the embeddings-only preset: an embedder but no LLM."""
         assert "jina" in PROVIDER_PRESETS
@@ -916,6 +938,15 @@ class TestProviderPresets:
             assert name in PROVIDER_PRESETS, name
             assert PROVIDER_PRESETS[name]["default_llm"] is None, name
             assert PROVIDER_PRESETS[name]["default_embedder"], name
+=======
+    def test_trustedrouter_provider(self):
+        """TrustedRouter has its own preset with an embedder on the same endpoint."""
+        assert "trustedrouter" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["trustedrouter"]
+        assert preset["base_url"] == "https://api.trustedrouter.com/v1"
+        assert preset["default_llm"] == "deepseek/deepseek-v4-flash"
+        assert preset["default_embedder"] == "openai/text-embedding-3-small"
+>>>>>>> pr-212-src
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

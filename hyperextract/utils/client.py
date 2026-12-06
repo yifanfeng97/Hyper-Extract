@@ -185,6 +185,18 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": None,
         "default_embedder": "jina-embeddings-v5-text-small",
     },
+    # TrustedRouter. OpenAI-compatible gateway with vendor-prefixed model ids
+    # such as "anthropic/claude-sonnet-4.5" (list, no key needed: GET
+    # https://api.trustedrouter.com/v1/models). It also serves embeddings, so
+    # one key covers both the LLM and the embedder
+    # ("openai/text-embedding-3-small"). The default LLM is a fixed, low-cost
+    # model rather than the "trustedrouter/auto" router, whose price varies by
+    # route.
+    "trustedrouter": {
+        "base_url": "https://api.trustedrouter.com/v1",
+        "default_llm": "deepseek/deepseek-v4-flash",
+        "default_embedder": "openai/text-embedding-3-small",
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -256,6 +268,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "cloudgpu": ("CLOUDGPU_API_KEY",),
     "llmbuzz": ("LLM_BUZZ_API_KEY",),
     "llmtr": ("LLMTR_API_KEY",),
+    "trustedrouter": ("TRUSTEDROUTER_API_KEY",),
 }
 
 

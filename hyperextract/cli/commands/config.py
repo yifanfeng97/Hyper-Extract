@@ -460,6 +460,7 @@ def init(
         ("llmbuzz", "llm.buzz", "https://api.llm.buzz/api/v1"),
         ("llmtr", "LLMTR", "https://llmtr.com/v1"),
         ("jina", "Jina AI (仅嵌入)", "https://api.jina.ai/v1"),
+        ("trustedrouter", "TrustedRouter", "https://api.trustedrouter.com/v1"),
         ("vllm", "本地 vLLM", "自定义地址"),
         ("custom", "其他 OpenAI 兼容接口", "自定义地址"),
     ]
