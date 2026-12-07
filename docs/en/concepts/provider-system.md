@@ -1,6 +1,6 @@
 # Provider System
 
-Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **AssetFeed** (embeddings), **Jina AI** (embeddings), and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
+Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **Infer by Flow7**, **AssetFeed** (embeddings), **Jina AI** (embeddings), and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **MartLLM**, and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 
 ---
@@ -31,6 +31,7 @@ Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**,
 | **Morse** | `z-ai/glm-5.3-flash-uncensored`, `deepseek-ai/deepseek-v4.1-flash-uncensored`, `google/gemma-4-26b-a4b-uncensored`, `deepseek/deepseek-v4.1-flash` | ✅ | ✅ | Private OpenAI-compatible inference API with vendor-prefixed model ids; the catalog includes uncensored variants next to standard models (list: `GET https://inference.trymorse.ai/v1/models`). Default model is `z-ai/glm-5.3-flash-uncensored`. LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `MORSE_API_KEY` |
 | **AssetFeed** | embeddings: `assetfeed/assetfeed-embed-v1` | – | ✅ | Embedder only, no LLM: pair it with an LLM provider (`create_client(llm="openai", embedder="assetfeed")`). OpenAI-format `/embeddings`, 1024 dimensions by default. Documents are truncated at 1024 tokens. Get a key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys); models: [assetfeed.com/models/embeddings](https://assetfeed.com/models/embeddings). Keys: `ASSETFEED_API_KEY` |
 | **MartLLM** | `deepseek/deepseek-v4.1-flash`, `openai/gpt-5.4-mini` | ✅ | ✅ | OpenAI-compatible gateway with vendor-prefixed model ids (list: `GET https://api.martllm.com/v1/models`, prices: https://martllm.com/models). LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `MARTLLM_API_KEY` |
+| **Infer by Flow7** | `infer/gpt-6.1-terra:low-cost`, `infer/gpt-6.2-sol:low-cost` | documented (untested) | documented (untested) | OpenAI-compatible gateway with discounted routes plus Official API routes. Model ids end in the route after a colon (`:low-cost`, `:balanced`, `:stable` or `:official`; list, no key needed: `GET https://infer.flow7.org/api/public/catalog`). Default model is `infer/gpt-6.1-terra:low-cost`; override with `infer:infer/gpt-6.2-sol:low-cost`. LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `INFER_API_KEY` only; it never falls back to `OPENAI_API_KEY`, and a missing key raises an error |
 | **Alibaba Bailian** | qwen-plus / qwen-turbo / qwen3.6-plus / deepseek-r1 | ✅ | ✅ | Works out of the box |
 | **Alibaba Bailian** | qwen-max / deepseek-v3 | ❌ | ❌ | Only `json_object`; not compatible with function-calling structured output |
 
@@ -143,6 +144,16 @@ llm, emb = create_client(
 # Key: MARTLLM_API_KEY. Override model with "martllm:openai/gpt-5.4-mini".
 llm, emb = create_client(
     llm="martllm",  # default model: deepseek/deepseek-v4.1-flash
+    embedder="openai:text-embedding-3-small",
+)
+
+# Infer by Flow7 — OpenAI-compatible gateway; model ids end in a route
+# (":low-cost", ":balanced", ":stable" or ":official"). Only the first colon
+# splits, so override the model with "infer:infer/gpt-6.2-sol:low-cost".
+# LLM only — pair it with an OpenAI-compatible embedder.
+# Key: INFER_API_KEY only (OPENAI_API_KEY is never sent to Infer).
+llm, emb = create_client(
+    llm="infer",  # default model: infer/gpt-6.1-terra:low-cost
     embedder="openai:text-embedding-3-small",
 )
 

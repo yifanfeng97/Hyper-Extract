@@ -1,6 +1,6 @@
 # Provider 系统
 
-Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google Gemini**、**阿里云百炼**、**DeepSeek**、**OrcaRouter**、**Atlas Cloud**、**Runcrate**、**Cerebras**、**Mistral AI**、**Moonshot (Kimi)**、**Cheaper Inference**、**CloudGPU**、**llm.buzz**、**LLMTR**、**TrustedRouter**、**Morse**、**AssetFeed**（嵌入）、**Jina AI**（嵌入）、**本地 Ollama**、**本地 vLLM**。统一使用 `create_client()` 接口，仅需修改第一行。
+Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google Gemini**、**阿里云百炼**、**DeepSeek**、**OrcaRouter**、**Atlas Cloud**、**Runcrate**、**Cerebras**、**Mistral AI**、**Moonshot (Kimi)**、**Cheaper Inference**、**CloudGPU**、**llm.buzz**、**LLMTR**、**TrustedRouter**、**Morse**、**Infer by Flow7**、**AssetFeed**（嵌入）、**Jina AI**（嵌入）、**本地 Ollama**、**本地 vLLM**。统一使用 `create_client()` 接口，仅需修改第一行。
 Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google Gemini**、**阿里云百炼**、**DeepSeek**、**OrcaRouter**、**Atlas Cloud**、**Runcrate**、**Cerebras**、**Mistral AI**、**Moonshot (Kimi)**、**Cheaper Inference**、**CloudGPU**、**llm.buzz**、**LLMTR**、**MartLLM**、**本地 Ollama**、**本地 vLLM**。统一使用 `create_client()` 接口，仅需修改第一行。
 
 ---
@@ -30,6 +30,7 @@ Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google G
 | **Morse** | `z-ai/glm-5.3-flash-uncensored`、`deepseek-ai/deepseek-v4.1-flash-uncensored`、`google/gemma-4-26b-a4b-uncensored`、`deepseek/deepseek-v4.1-flash` | ✅ | ✅ | 注重隐私的 OpenAI 兼容推理 API，模型 id 带厂商前缀；模型目录包含无审查（uncensored）版本与标准模型（列表：`GET https://inference.trymorse.ai/v1/models`）。默认模型为 `z-ai/glm-5.3-flash-uncensored`。此预设仅 LLM（请搭配 OpenAI 兼容嵌入器）。密钥：`MORSE_API_KEY` |
 | **AssetFeed** | 嵌入：`assetfeed/assetfeed-embed-v1` | – | ✅ | 仅嵌入器，无 LLM：请搭配 LLM 提供方（`create_client(llm="openai", embedder="assetfeed")`）。OpenAI 格式的 `/embeddings`，默认 1024 维。文档文本在 1024 个 token 处截断。在 [assetfeed.com/api-keys](https://assetfeed.com/api-keys) 获取密钥；模型说明：[assetfeed.com/models/embeddings](https://assetfeed.com/models/embeddings)。密钥：`ASSETFEED_API_KEY` |
 | **MartLLM** | `deepseek/deepseek-v4.1-flash`、`openai/gpt-5.4-mini` | ✅ | ✅ | OpenAI 兼容网关，模型 id 带厂商前缀（列表：`GET https://api.martllm.com/v1/models`，价格：https://martllm.com/models）。此预设仅 LLM（请搭配 OpenAI 兼容嵌入器）。密钥：`MARTLLM_API_KEY` |
+| **Infer by Flow7** | `infer/gpt-6.1-terra:low-cost`、`infer/gpt-6.2-sol:low-cost` | 按文档（未实测） | 按文档（未实测） | OpenAI 兼容网关，提供折扣线路和 Official API 线路。模型 id 在冒号后带线路后缀（`:low-cost`、`:balanced`、`:stable` 或 `:official`；列表，无需密钥：`GET https://infer.flow7.org/api/public/catalog`）。默认模型为 `infer/gpt-6.1-terra:low-cost`，可用 `infer:infer/gpt-6.2-sol:low-cost` 覆盖。此预设仅 LLM（请搭配 OpenAI 兼容嵌入器）。密钥：仅 `INFER_API_KEY`，不会回退到 `OPENAI_API_KEY`，未设置时会报错 |
 | **阿里云百炼** | qwen-plus / qwen-turbo / qwen3.6-plus / deepseek-r1 | ✅ | ✅ | 直接使用，无需修改 |
 | **阿里云百炼** | qwen-max / deepseek-v3 | ❌ | ❌ | 仅支持 `json_object`，不兼容 function calling 结构化输出 |
 
@@ -135,6 +136,16 @@ llm, emb = create_client(
 # 密钥：MARTLLM_API_KEY。可用 "martllm:openai/gpt-5.4-mini" 覆盖模型。
 llm, emb = create_client(
     llm="martllm",  # 默认模型：deepseek/deepseek-v4.1-flash
+    embedder="openai:text-embedding-3-small",
+)
+
+# Infer by Flow7 —— OpenAI 兼容网关，模型 id 以线路后缀结尾
+# （":low-cost"、":balanced"、":stable" 或 ":official"）。只有第一个冒号用于分隔，
+# 可用 "infer:infer/gpt-6.2-sol:low-cost" 覆盖模型。
+# 仅 LLM，请搭配 OpenAI 兼容嵌入器。
+# 密钥：仅 INFER_API_KEY（不会把 OPENAI_API_KEY 发给 Infer）。
+llm, emb = create_client(
+    llm="infer",  # 默认模型：infer/gpt-6.1-terra:low-cost
     embedder="openai:text-embedding-3-small",
 )
 

@@ -377,6 +377,35 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_infer(self):
+        """Create LLM with infer preset (OpenAI-compatible gateway)."""
+        llm = create_llm("infer", api_key="infer-test")
+        assert llm.model_name == "infer/gpt-6.1-terra:low-cost"
+        assert llm.openai_api_base == "https://infer.flow7.org/v1"
+
+    def test_create_llm_infer_model_override_keeps_route(self):
+        """Only the first colon splits, so an Infer id keeps its route suffix."""
+        llm = create_llm("infer:infer/gpt-6.2-sol:low-cost", api_key="infer-test")
+        assert llm.model_name == "infer/gpt-6.2-sol:low-cost"
+        assert llm.openai_api_base == "https://infer.flow7.org/v1"
+
+    def test_create_llm_infer_env_key(self, monkeypatch):
+        """Infer key is read from INFER_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("INFER_API_KEY", "infer-from-env")
+        llm = create_llm("infer")
+        assert llm.openai_api_key.get_secret_value() == "infer-from-env"
+
+    def test_create_llm_infer_never_borrows_openai_key(self, monkeypatch):
+        """An OpenAI key is never sent to Infer: without INFER_API_KEY, raise."""
+        from hyperextract.utils.client import _env_api_key
+
+        monkeypatch.delenv("INFER_API_KEY", raising=False)
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+        assert _env_api_key("infer") == ""
+        with pytest.raises(ValueError, match="INFER_API_KEY"):
+            create_llm("infer")
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -520,6 +549,13 @@ class TestCreateEmbedder:
         )
         assert emb._client.api_key == "af-from-env"
         assert emb._max_batch_size <= 64
+
+    def test_create_embedder_infer_never_borrows_openai_key(self, monkeypatch):
+        """The embedder path must not send an OpenAI key to Infer either."""
+        monkeypatch.delenv("INFER_API_KEY", raising=False)
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+        with pytest.raises(ValueError, match="INFER_API_KEY"):
+            create_embedder("infer")
 
     def test_create_embedder_orcarouter(self):
         """OrcaRouter embedder uses CompatibleEmbeddings (custom base_url)."""
@@ -1014,6 +1050,14 @@ class TestProviderPresets:
         preset = PROVIDER_PRESETS["martllm"]
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] is None
+
+    def test_infer_provider(self):
+        """Infer has its own preset (LLM only, no embedder)."""
+        assert "infer" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["infer"]
+        assert preset["base_url"] == "https://infer.flow7.org/v1"
+        assert preset["default_llm"] == "infer/gpt-6.1-terra:low-cost"
         assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):

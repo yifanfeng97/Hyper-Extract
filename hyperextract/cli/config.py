@@ -13,6 +13,7 @@ import tomli_w
 
 from hyperextract.utils.client import (
     _NATIVE_LLM_PROVIDERS,
+    _NO_OPENAI_KEY_FALLBACK,
     LOCAL_PROVIDERS,
     PROVIDER_API_KEY_ENV,
     PROVIDER_PRESETS,
@@ -38,8 +39,12 @@ def _env_api_key(provider: str) -> str:
         if value:
             return value
     # Native-SDK providers must not borrow an OpenAI key; OpenAI-compatible
-    # ones may (same rule as utils.client._env_api_key).
-    if provider not in _NATIVE_LLM_PROVIDERS:
+    # ones may, unless listed in _NO_OPENAI_KEY_FALLBACK (same rule as
+    # utils.client._env_api_key).
+    if (
+        provider not in _NATIVE_LLM_PROVIDERS
+        and provider not in _NO_OPENAI_KEY_FALLBACK
+    ):
         return os.environ.get("OPENAI_API_KEY", "")
     return ""
 
