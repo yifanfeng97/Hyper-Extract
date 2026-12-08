@@ -438,6 +438,41 @@ def test_interactive_init_lists_trustedrouter():
     assert '"trustedrouter"' in inspect.getsource(init)
 
 
+def test_inferencenet_is_a_library_preset_with_its_own_key_env():
+    """The CLI reads Inference.net from the library tables, not a copy."""
+    from hyperextract.cli import config as cli_config
+
+    assert "inferencenet" in cli_config.PROVIDER_PRESETS
+    assert cli_config.PROVIDER_API_KEY_ENV["inferencenet"] == (
+        "INFERENCE_API_KEY",
+        "INFERENCENET_API_KEY",
+    )
+
+
+def test_get_llm_config_reads_inferencenet_env_key(tmp_path, monkeypatch):
+    """Empty toml api_key resolves INFERENCE_API_KEY ahead of OPENAI_API_KEY."""
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("INFERENCENET_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+    monkeypatch.setenv("INFERENCE_API_KEY", "inf-from-env")
+
+    cm = ConfigManager(tmp_path / "config.toml")
+    cm.set_llm(provider="inferencenet", model="deepseek-v4.1-flash", api_key="")
+
+    llm_cfg = cm.get_llm_config()
+    assert llm_cfg.api_key == "inf-from-env"
+    assert llm_cfg.base_url == "https://api.inference.net/v1"
+
+
+def test_interactive_init_lists_inferencenet():
+    """he config init provider list includes Inference.net."""
+    import inspect
+
+    from hyperextract.cli.commands.config import init
+
+    assert '"inferencenet"' in inspect.getsource(init)
+
+
 def test_get_llm_and_embedder_config_read_runcrate_env_key(tmp_path, monkeypatch):
     """Empty toml api_key must resolve RUNCRATE_API_KEY, ahead of OPENAI_API_KEY."""
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)

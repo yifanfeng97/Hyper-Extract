@@ -266,6 +266,22 @@ llm, emb = create_client("trustedrouter")
 # Or override the model: create_client("trustedrouter:anthropic/claude-sonnet-4.5", ...)
 ```
 
+### Inference.net
+
+```python
+from hyperextract import create_client
+
+# Inference.net is an OpenAI-compatible inference API
+# (list, no key needed: https://api.inference.net/v1/models).
+# LLM only; pair with an OpenAI-compatible embedder.
+# Key: INFERENCE_API_KEY or INFERENCENET_API_KEY (fallback: OPENAI_API_KEY).
+llm, emb = create_client(
+    llm="inferencenet",
+    embedder="openai:text-embedding-3-small",
+)
+# Or override the model: llm="inferencenet:moonshotai/kimi-k3.1-pro"
+```
+
 ### Local vLLM
 
 ```python
@@ -316,6 +332,7 @@ print(f"Nodes: {len(graph.nodes)}, Edges: {len(graph.edges)}")
 | **CloudGPU** | `he config init -p cloudgpu -k your-cloudgpu-key` + `he config embedder -p openai -k sk-xxx` |
 | **Jina AI** (embedder) | `he config llm -p openai -k sk-xxx` + `he config embedder -p jina -k jina-xxx` |
 | **TrustedRouter** | `he config init -p trustedrouter -k your-trustedrouter-key` |
+| **Inference.net** | `he config llm -p inferencenet -k your-inference-api-key` + `he config embedder -p openai -k sk-xxx` |
 | **AssetFeed** (embedder only) | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
 | **vLLM** | `he config init` → select "local vLLM" |
 | **Mixed** (LLM=Bailian, Embedder=vLLM) | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
