@@ -486,6 +486,7 @@ def init(
         ("trustedrouter", "TrustedRouter", "https://api.trustedrouter.com/v1"),
         ("morse", "Morse", "https://inference.trymorse.ai/v1"),
         ("martllm", "MartLLM", "https://api.martllm.com/v1"),
+        ("inferencenet", "Inference.net", "https://api.inference.net/v1"),
         ("vllm", "本地 vLLM", "自定义地址"),
         ("custom", "其他 OpenAI 兼容接口", "自定义地址"),
     ]

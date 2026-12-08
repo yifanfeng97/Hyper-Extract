@@ -30,6 +30,7 @@ Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google G
 | **Morse** | `z-ai/glm-5.3-flash-uncensored`、`deepseek-ai/deepseek-v4.1-flash-uncensored`、`google/gemma-4-26b-a4b-uncensored`、`deepseek/deepseek-v4.1-flash` | ✅ | ✅ | 注重隐私的 OpenAI 兼容推理 API，模型 id 带厂商前缀；模型目录包含无审查（uncensored）版本与标准模型（列表：`GET https://inference.trymorse.ai/v1/models`）。默认模型为 `z-ai/glm-5.3-flash-uncensored`。此预设仅 LLM（请搭配 OpenAI 兼容嵌入器）。密钥：`MORSE_API_KEY` |
 | **AssetFeed** | 嵌入：`assetfeed/assetfeed-embed-v1` | – | ✅ | 仅嵌入器，无 LLM：请搭配 LLM 提供方（`create_client(llm="openai", embedder="assetfeed")`）。OpenAI 格式的 `/embeddings`，默认 1024 维。文档文本在 1024 个 token 处截断。在 [assetfeed.com/api-keys](https://assetfeed.com/api-keys) 获取密钥；模型说明：[assetfeed.com/models/embeddings](https://assetfeed.com/models/embeddings)。密钥：`ASSETFEED_API_KEY` |
 | **MartLLM** | `deepseek/deepseek-v4.1-flash`、`openai/gpt-5.4-mini` | ✅ | ✅ | OpenAI 兼容网关，模型 id 带厂商前缀（列表：`GET https://api.martllm.com/v1/models`，价格：https://martllm.com/models）。此预设仅 LLM（请搭配 OpenAI 兼容嵌入器）。密钥：`MARTLLM_API_KEY` |
+| **Inference.net** | `deepseek-v4.1-flash`、`moonshotai/kimi-k3.1-pro`、`glm-5.3`、`glm-5.3-flash` | ✅ | ✅ | OpenAI 兼容推理 API（列表，无需密钥：`GET https://api.inference.net/v1/models`）。默认模型为 `deepseek-v4.1-flash`。此预设仅 LLM（请搭配 OpenAI 兼容嵌入器）。密钥：`INFERENCE_API_KEY`（或 `INFERENCENET_API_KEY`） |
 | **阿里云百炼** | qwen-plus / qwen-turbo / qwen3.6-plus / deepseek-r1 | ✅ | ✅ | 直接使用，无需修改 |
 | **阿里云百炼** | qwen-max / deepseek-v3 | ❌ | ❌ | 仅支持 `json_object`，不兼容 function calling 结构化输出 |
 
@@ -135,6 +136,14 @@ llm, emb = create_client(
 # 密钥：MARTLLM_API_KEY。可用 "martllm:openai/gpt-5.4-mini" 覆盖模型。
 llm, emb = create_client(
     llm="martllm",  # 默认模型：deepseek/deepseek-v4.1-flash
+    embedder="openai:text-embedding-3-small",
+)
+
+# Inference.net：OpenAI 兼容推理 API，仅 LLM，请搭配 OpenAI 兼容嵌入器。
+# 密钥：INFERENCE_API_KEY（或 INFERENCENET_API_KEY）。可用
+# "inferencenet:moonshotai/kimi-k3.1-pro" 覆盖模型。
+llm, emb = create_client(
+    llm="inferencenet",  # 默认模型：deepseek-v4.1-flash
     embedder="openai:text-embedding-3-small",
 )
 

@@ -377,6 +377,34 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_inferencenet(self):
+        """Create LLM with inferencenet preset (OpenAI-compatible inference API)."""
+        llm = create_llm("inferencenet", api_key="inf-test")
+        assert llm.model_name == "deepseek-v4.1-flash"
+        assert llm.openai_api_base == "https://api.inference.net/v1"
+
+    def test_create_llm_inferencenet_model_override(self):
+        """A slash-delimited Inference.net model id after the colon is kept whole."""
+        llm = create_llm("inferencenet:moonshotai/kimi-k3.1-pro", api_key="inf-test")
+        assert llm.model_name == "moonshotai/kimi-k3.1-pro"
+        assert llm.openai_api_base == "https://api.inference.net/v1"
+
+    def test_create_llm_inferencenet_env_key(self, monkeypatch):
+        """Inference.net key reads INFERENCE_API_KEY ahead of OPENAI_API_KEY."""
+        monkeypatch.delenv("INFERENCENET_API_KEY", raising=False)
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("INFERENCE_API_KEY", "inf-from-env")
+        llm = create_llm("inferencenet")
+        assert llm.openai_api_key.get_secret_value() == "inf-from-env"
+
+    def test_create_llm_inferencenet_alias_env_key(self, monkeypatch):
+        """Inference.net falls back to INFERENCENET_API_KEY when INFERENCE_API_KEY is unset."""
+        monkeypatch.delenv("INFERENCE_API_KEY", raising=False)
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("INFERENCENET_API_KEY", "inf-alias-from-env")
+        llm = create_llm("inferencenet")
+        assert llm.openai_api_key.get_secret_value() == "inf-alias-from-env"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -1014,6 +1042,14 @@ class TestProviderPresets:
         preset = PROVIDER_PRESETS["martllm"]
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] is None
+
+    def test_inferencenet_provider(self):
+        """Inference.net has its own preset (LLM only, no embedder)."""
+        assert "inferencenet" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["inferencenet"]
+        assert preset["base_url"] == "https://api.inference.net/v1"
+        assert preset["default_llm"] == "deepseek-v4.1-flash"
         assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):
