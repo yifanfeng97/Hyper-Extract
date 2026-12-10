@@ -438,6 +438,50 @@ def test_interactive_init_lists_trustedrouter():
     assert '"trustedrouter"' in inspect.getsource(init)
 
 
+def test_nodecode_is_a_library_preset_with_its_own_key_env():
+    """The CLI reads Nodecode from the library tables, not a copy."""
+    from hyperextract.cli import config as cli_config
+
+    assert "nodecode" in cli_config.PROVIDER_PRESETS
+    assert cli_config.PROVIDER_API_KEY_ENV["nodecode"] == ("NODECODE_API_KEY",)
+
+
+def test_get_llm_config_reads_nodecode_env_key(tmp_path, monkeypatch):
+    """Empty toml api_key must resolve NODECODE_API_KEY, ahead of OPENAI_API_KEY."""
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+    monkeypatch.setenv("NODECODE_API_KEY", "sk-nc-from-env")
+
+    cm = ConfigManager(tmp_path / "config.toml")
+    cm.set_llm(provider="nodecode", model="nodecode-cyber-v1", api_key="")
+
+    llm_cfg = cm.get_llm_config()
+    assert llm_cfg.api_key == "sk-nc-from-env"
+    assert llm_cfg.base_url == "https://api.nodecode.ai/v1"
+
+
+def test_interactive_init_lists_nodecode():
+    """he config init provider list includes Nodecode."""
+    import inspect
+
+    from hyperextract.cli.commands.config import init
+
+    assert '"nodecode"' in inspect.getsource(init)
+
+
+def test_nodecode_flagged_as_llm_only_by_cli():
+    """CLI detects Nodecode as an LLM-only preset with no embeddings API."""
+    from hyperextract.cli.commands.config import (
+        _PROVIDER_HELP,
+        _provider_lacks_embeddings,
+        _provider_lacks_llm,
+    )
+
+    assert "nodecode" in _PROVIDER_HELP
+    assert _provider_lacks_embeddings("nodecode") is True
+    assert _provider_lacks_llm("nodecode") is False
+
+
 def test_get_llm_and_embedder_config_read_runcrate_env_key(tmp_path, monkeypatch):
     """Empty toml api_key must resolve RUNCRATE_API_KEY, ahead of OPENAI_API_KEY."""
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)

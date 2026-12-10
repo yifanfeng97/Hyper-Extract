@@ -377,6 +377,32 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_nodecode(self):
+        """Create LLM with nodecode preset (OpenAI-compatible inference API)."""
+        llm = create_llm("nodecode", api_key="sk-nc-test")
+        assert llm.model_name == "nodecode-cyber-v1"
+        assert llm.openai_api_base == "https://api.nodecode.ai/v1"
+
+    def test_create_llm_nodecode_model_override(self):
+        """A model id after the colon overrides the Nodecode default model."""
+        llm = create_llm("nodecode:nodecode-cyber-v1", api_key="sk-nc-test")
+        assert llm.model_name == "nodecode-cyber-v1"
+        assert llm.openai_api_base == "https://api.nodecode.ai/v1"
+
+    def test_create_llm_nodecode_env_key(self, monkeypatch):
+        """Nodecode key is read from NODECODE_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("NODECODE_API_KEY", "sk-nc-from-env")
+        llm = create_llm("nodecode")
+        assert llm.openai_api_key.get_secret_value() == "sk-nc-from-env"
+
+    def test_create_llm_nodecode_fallback_openai_key(self, monkeypatch):
+        """Nodecode falls back to OPENAI_API_KEY when NODECODE_API_KEY is unset."""
+        monkeypatch.delenv("NODECODE_API_KEY", raising=False)
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-fallback")
+        llm = create_llm("nodecode")
+        assert llm.openai_api_key.get_secret_value() == "sk-openai-fallback"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -1014,6 +1040,14 @@ class TestProviderPresets:
         preset = PROVIDER_PRESETS["martllm"]
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] is None
+
+    def test_nodecode_provider(self):
+        """Nodecode has its own preset (LLM only, no embedder)."""
+        assert "nodecode" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["nodecode"]
+        assert preset["base_url"] == "https://api.nodecode.ai/v1"
+        assert preset["default_llm"] == "nodecode-cyber-v1"
         assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):

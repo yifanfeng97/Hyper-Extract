@@ -232,6 +232,15 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # Nodecode (Foresight Labs). OpenAI-compatible inference API with bare
+    # model ids (list: GET https://api.nodecode.ai/v1/models). Default model is
+    # "nodecode-cyber-v1" (1M context, function calling supported). LLM only -
+    # no embeddings API, so pair it with an OpenAI-compatible embedder.
+    "nodecode": {
+        "base_url": "https://api.nodecode.ai/v1",
+        "default_llm": "nodecode-cyber-v1",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -307,6 +316,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "nodecode": ("NODECODE_API_KEY",),
 }
 
 

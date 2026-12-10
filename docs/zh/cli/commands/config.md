@@ -39,6 +39,7 @@ he config [COMMAND] [OPTIONS]
 - **CloudGPU preset**: `deepseek-v4.1-flash`（仅 LLM —— 无嵌入预设，请单独配置嵌入模型；密钥 `CLOUDGPU_API_KEY`）
 - **Jina AI preset**: `jina-embeddings-v5-text-small`（仅嵌入 —— 无 LLM，请搭配任意 LLM provider；密钥 `JINA_API_KEY`）
 - **TrustedRouter preset**: `deepseek/deepseek-v4-flash` + `openai/text-embedding-3-small`（OpenAI 兼容网关；LLM 与嵌入器共用一个密钥 `TRUSTEDROUTER_API_KEY`）
+- **Nodecode preset**: `nodecode-cyber-v1`（仅 LLM - 无嵌入预设，请搭配 OpenAI 兼容嵌入器；密钥 `NODECODE_API_KEY`）
 - **Google Gemini preset**: `gemini-3.8-flash`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器；别名 `gemini`）
 
 ```bash
@@ -103,6 +104,10 @@ he config llm -p openai -k sk-your-openai-key
 he config embedder -p jina -k jina-your-key
 # TrustedRouter（OpenAI 兼容网关；LLM 与嵌入器共用一个密钥）
 he config init -p trustedrouter -k your-trustedrouter-key
+
+# Nodecode（仅 LLM - 请搭配 OpenAI 兼容嵌入器）
+he config llm -p nodecode -k sk-nc-your-nodecode-key
+he config embedder -p openai -k sk-your-openai-key
 
 # Google Gemini（仅 LLM —— 请搭配 OpenAI 兼容嵌入器）
 he config llm -p google -k your-google-api-key

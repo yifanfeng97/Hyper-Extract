@@ -39,6 +39,7 @@ Initialize configuration. This is the **lazy one-step setup** — if you pass `-
 - **CloudGPU preset**: `deepseek-v4.1-flash` (LLM only — no embedder preset, configure an embedding provider separately; key `CLOUDGPU_API_KEY`)
 - **Jina AI preset**: `jina-embeddings-v5-text-small` (embedder only — no LLM, pair with any LLM provider; key `JINA_API_KEY`)
 - **TrustedRouter preset**: `deepseek/deepseek-v4-flash` + `openai/text-embedding-3-small` (OpenAI-compatible gateway; LLM and embedder on one key `TRUSTEDROUTER_API_KEY`)
+- **Nodecode preset**: `nodecode-cyber-v1` (LLM only - no embedder preset, pair with an OpenAI-compatible embedder; key `NODECODE_API_KEY`)
 - **Google Gemini preset**: `gemini-3.8-flash` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder; alias `gemini`)
 
 ```bash
@@ -103,6 +104,10 @@ he config llm -p openai -k sk-your-openai-key
 he config embedder -p jina -k jina-your-key
 # TrustedRouter (OpenAI-compatible gateway; LLM and embedder on one key)
 he config init -p trustedrouter -k your-trustedrouter-key
+
+# Nodecode (LLM only - pair with an OpenAI-compatible embedder)
+he config llm -p nodecode -k sk-nc-your-nodecode-key
+he config embedder -p openai -k sk-your-openai-key
 
 # Google Gemini (LLM only — pair with an OpenAI-compatible embedder)
 he config llm -p google -k your-google-api-key
