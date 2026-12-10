@@ -72,6 +72,28 @@ he config init -p cloudgpu -k your-cloudgpu-key
 he config embedder -p openai
 ```
 
+### Nodecode
+
+从 [nodecode.ai/account/keys](https://nodecode.ai/account/keys) 获取 API 密钥（`sk-nc-...`）并设置环境变量 `NODECODE_API_KEY`（文档：[Nodecode Cyber v1](https://nodecode.ai/docs/cyber)）。
+预设端点为 `https://api.nodecode.ai/v1`，默认模型为 `nodecode-cyber-v1`。该预设仅提供 LLM，请搭配 OpenAI 兼容嵌入器：
+
+```python
+from hyperextract import create_client
+
+# LLM 使用 NODECODE_API_KEY，嵌入模型使用 OPENAI_API_KEY。
+llm, emb = create_client(
+    llm="nodecode",  # 默认模型：nodecode-cyber-v1（可用 "nodecode:<model-id>" 覆盖）
+    embedder="openai:text-embedding-3-small",
+)
+```
+
+可通过 `GET https://api.nodecode.ai/v1/models` 查看可用模型。CLI 配置示例：
+
+```bash
+he config llm -p nodecode -k sk-nc-your-nodecode-key
+he config embedder -p openai -k sk-your-openai-key
+```
+
 ### OpenAI
 
 ```python
@@ -156,6 +178,7 @@ print(f"节点: {len(graph.nodes)}, 关系: {len(graph.edges)}")
 | **DeepSeek** | `he config llm -p deepseek -k sk-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **CloudGPU** | `he config init -p cloudgpu -k your-cloudgpu-key` + `he config embedder -p openai -k sk-xxx` |
 | **AssetFeed**（仅嵌入器） | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
+| **Nodecode** | `he config llm -p nodecode -k sk-nc-your-key` + `he config embedder -p openai -k sk-xxx` |
 | **vLLM** | `he config init` → 选择「本地 vLLM」 |
 | **混合部署**（LLM=百炼 + Embedding=本地） | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
 

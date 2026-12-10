@@ -1,6 +1,6 @@
 # Provider Configuration Guide
 
-Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, TrustedRouter, or local vLLM deployments. For embeddings it also supports Jina AI and AssetFeed.
+Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, TrustedRouter, Nodecode, or local vLLM deployments. For embeddings it also supports Jina AI and AssetFeed.
 
 ---
 
@@ -266,6 +266,28 @@ llm, emb = create_client("trustedrouter")
 # Or override the model: create_client("trustedrouter:anthropic/claude-sonnet-4.5", ...)
 ```
 
+### Nodecode
+
+Get an API key (`sk-nc-...`) from [nodecode.ai/account/keys](https://nodecode.ai/account/keys) and set `NODECODE_API_KEY` (documentation: [Nodecode Cyber v1](https://nodecode.ai/docs/cyber)).
+The preset uses `https://api.nodecode.ai/v1` and `nodecode-cyber-v1` by default. It serves LLMs only, so pair it with an OpenAI-compatible embedder:
+
+```python
+from hyperextract import create_client
+
+# Keys: NODECODE_API_KEY for the LLM, OPENAI_API_KEY for embeddings.
+llm, emb = create_client(
+    llm="nodecode",  # default model: nodecode-cyber-v1 (override with "nodecode:<model-id>")
+    embedder="openai:text-embedding-3-small",
+)
+```
+
+List available models via `GET https://api.nodecode.ai/v1/models`. For CLI configuration:
+
+```bash
+he config llm -p nodecode -k sk-nc-your-nodecode-key
+he config embedder -p openai -k sk-your-openai-key
+```
+
 ### Local vLLM
 
 ```python
@@ -317,6 +339,7 @@ print(f"Nodes: {len(graph.nodes)}, Edges: {len(graph.edges)}")
 | **Jina AI** (embedder) | `he config llm -p openai -k sk-xxx` + `he config embedder -p jina -k jina-xxx` |
 | **TrustedRouter** | `he config init -p trustedrouter -k your-trustedrouter-key` |
 | **AssetFeed** (embedder only) | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
+| **Nodecode** | `he config llm -p nodecode -k sk-nc-your-key` + `he config embedder -p openai -k sk-xxx` |
 | **vLLM** | `he config init` → select "local vLLM" |
 | **Mixed** (LLM=Bailian, Embedder=vLLM) | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
 
