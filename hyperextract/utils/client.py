@@ -232,6 +232,16 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # Atlara. Local-first, OpenAI-compatible API: open models such as DeepSeek
+    # and Qwen next to Claude, GPT and Gemini on one key (list, with a key:
+    # GET https://api.atlara.ai/v1/models; docs: https://cloud.atlara.ai/docs).
+    # It also serves embeddings, so one key covers both the LLM and the
+    # embedder ("openai/text-embedding-3-small").
+    "atlara": {
+        "base_url": "https://api.atlara.ai/v1",
+        "default_llm": "DeepSeek-V4.1-Flash",
+        "default_embedder": "openai/text-embedding-3-small",
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -307,6 +317,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "atlara": ("ATLARA_API_KEY",),
 }
 
 

@@ -377,6 +377,27 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_atlara(self):
+        """Create LLM with atlara preset (OpenAI-compatible API)."""
+        llm = create_llm("atlara", api_key="atlara-test")
+        assert llm.model_name == "DeepSeek-V4.1-Flash"
+        assert llm.openai_api_base == "https://api.atlara.ai/v1"
+
+    def test_create_llm_atlara_model_override(self):
+        """Plain and vendor-prefixed Atlara model ids after the colon are kept whole."""
+        llm = create_llm("atlara:sonnet-5.5", api_key="atlara-test")
+        assert llm.model_name == "sonnet-5.5"
+        llm = create_llm("atlara:qwen/qwen3.8-27b", api_key="atlara-test")
+        assert llm.model_name == "qwen/qwen3.8-27b"
+        assert llm.openai_api_base == "https://api.atlara.ai/v1"
+
+    def test_create_llm_atlara_env_key(self, monkeypatch):
+        """Atlara key is read from ATLARA_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("ATLARA_API_KEY", "atlara-from-env")
+        llm = create_llm("atlara")
+        assert llm.openai_api_key.get_secret_value() == "atlara-from-env"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -1015,6 +1036,14 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
         assert preset["default_embedder"] is None
+
+    def test_atlara_provider(self):
+        """Atlara has its own preset with an embedder on the same endpoint."""
+        assert "atlara" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["atlara"]
+        assert preset["base_url"] == "https://api.atlara.ai/v1"
+        assert preset["default_llm"] == "DeepSeek-V4.1-Flash"
+        assert preset["default_embedder"] == "openai/text-embedding-3-small"
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""
