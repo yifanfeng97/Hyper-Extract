@@ -170,3 +170,49 @@ class TestHelpers:
         restored = load_index_json(tmp_path, embedder)
         assert restored is not None
         assert restored.index.ntotal == idx.index.ntotal
+
+
+class TestStaleIndexOnDump:
+    """A data change clears the in-memory index; the next dump must not
+    leave the old on-disk index behind for load() to pick up."""
+
+    def test_list_dump_after_change_drops_old_index(
+        self, llm_client, embedder, tmp_path
+    ):
+        ka = _list(llm_client, embedder)
+        ka.append(_City(name="Paris"))
+        ka.append(_City(name="Tokyo"))
+        ka.build_index()
+        ka.dump(tmp_path)
+        assert has_json_index(tmp_path / "index")
+
+        edited = _list(llm_client, embedder)
+        edited.load(tmp_path)
+        edited.remove(_City(name="Tokyo"))
+        edited.append(_City(name="Lima"))
+        assert edited._index is None
+        edited.dump(tmp_path)
+
+        assert not has_json_index(tmp_path / "index")
+        restored = _list(llm_client, embedder)
+        restored.load(tmp_path)
+        assert restored._index is None
+        restored.build_index()
+        hits = restored.search("city", top_k=5)
+        assert {h.name for h in hits} == {"Paris", "Lima"}
+
+    def test_model_dump_after_change_drops_old_index(
+        self, llm_client, embedder, tmp_path
+    ):
+        ka = _model(llm_client, embedder, tmp_path)
+        ka.build_index()
+        ka.dump_index(tmp_path)
+        ka._index.save_local(tmp_path)  # legacy files too
+        assert has_json_index(tmp_path)
+
+        ka.clear_index()
+        ka.dump_index(tmp_path)
+
+        assert not has_json_index(tmp_path)
+        assert not (tmp_path / "index.faiss").exists()
+        assert not (tmp_path / "index.pkl").exists()

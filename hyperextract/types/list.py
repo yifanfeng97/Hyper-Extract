@@ -19,7 +19,11 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from ontosight import view_nodes
 from pydantic import BaseModel, Field, create_model
 
-from hyperextract.utils.json_index import dump_index_json, load_index_json
+from hyperextract.utils.json_index import (
+    dump_index_json,
+    load_index_json,
+    remove_index_files,
+)
 from hyperextract.utils.logging import get_logger
 
 from ._faiss import _warn_untrusted_faiss_load
@@ -314,8 +318,14 @@ class AutoList(BaseAutoType[AutoListSchema[ItemSchema]], Generic[ItemSchema]):
     # ==================== Index Storage ====================
 
     def dump_index(self, folder_path: str | Path) -> None:
-        """Saves the vector index as JSON (no pickle)."""
+        """Saves the vector index as JSON (no pickle).
+
+        With no index built (never built, or cleared by a data change), any
+        index files from an earlier dump are removed, since they describe
+        data that no longer matches.
+        """
         if self._index is None:
+            remove_index_files(folder_path)
             return
         dump_index_json(self._index, folder_path)
 
