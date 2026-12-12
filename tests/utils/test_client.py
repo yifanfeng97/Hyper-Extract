@@ -311,6 +311,13 @@ class TestCreateLLM:
         llm = create_llm("llmtr")
         assert llm.openai_api_key.get_secret_value() == "llmtr-from-env"
 
+    def test_create_llm_teamorouter_env_key(self, monkeypatch):
+        """TeamoRouter key is read from TEAMOROUTER_API_KEY, not OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+        monkeypatch.setenv("TEAMOROUTER_API_KEY", "tr-from-env")
+        llm = create_llm("teamorouter")
+        assert llm.openai_api_key.get_secret_value() == "tr-from-env"
+
     def test_create_llm_jina_raises(self):
         """Jina serves embeddings only; asking for an LLM must fail loudly."""
         with pytest.raises(ValueError, match="embeddings only"):
@@ -320,6 +327,21 @@ class TestCreateLLM:
         """Naming a model does not conjure a chat endpoint that is not there."""
         with pytest.raises(ValueError, match="embeddings only"):
             create_llm("jina:jina-embeddings-v3", api_key="jina-test")
+
+    def test_create_llm_assetfeed_raises(self):
+        """AssetFeed serves embeddings only; asking for an LLM must fail loudly.
+
+        Regression: the hand-written EMBEDDING_ONLY_PROVIDERS tuple listed only
+        "jina", so this returned a ChatOpenAI with model_name="" that failed
+        only once a request was sent.
+        """
+        with pytest.raises(ValueError, match="embeddings only"):
+            create_llm("assetfeed", api_key="af-test")
+
+    def test_create_llm_assetfeed_raises_with_explicit_model(self):
+        """Naming a model does not conjure a chat endpoint that is not there."""
+        with pytest.raises(ValueError, match="embeddings only"):
+            create_llm("assetfeed:assetfeed/assetfeed-embed-v1", api_key="af-test")
 
     def test_create_llm_trustedrouter(self):
         """Create LLM with trustedrouter preset (OpenAI-compatible gateway)."""
@@ -984,6 +1006,49 @@ class TestProviderPresets:
             assert name in PROVIDER_PRESETS, name
             assert PROVIDER_PRESETS[name]["default_llm"] is None, name
             assert PROVIDER_PRESETS[name]["default_embedder"], name
+
+    def test_embedding_only_providers_covers_every_embedder_only_preset(self):
+        """The reverse direction: no embedder-only preset may be left out.
+
+        EMBEDDING_ONLY_PROVIDERS is derived from the presets, so registering a
+        new embeddings-only provider can no longer leave create_llm() without a
+        guard. This test fails against a hand-written tuple.
+        """
+        from hyperextract.utils.client import EMBEDDING_ONLY_PROVIDERS
+
+        for name, preset in PROVIDER_PRESETS.items():
+            embedder_only = (
+                preset.get("base_url") is not None
+                and not preset.get("default_llm")
+                and preset.get("default_embedder")
+            )
+            assert bool(embedder_only) == (name in EMBEDDING_ONLY_PROVIDERS), name
+
+    def test_self_hosted_presets_are_not_embedding_only(self):
+        """vllm has no default LLM because the user supplies one, not because
+        the endpoint cannot chat."""
+        from hyperextract.utils.client import EMBEDDING_ONLY_PROVIDERS
+
+        assert "vllm" not in EMBEDDING_ONLY_PROVIDERS
+
+    def test_every_preset_resolves_a_key_env_var(self):
+        """Each preset either names its own key env var or documents the
+        OPENAI_API_KEY fallback.
+
+        Regression: the "teamorouter" preset comment named TEAMOROUTER_API_KEY
+        but the env table had no entry, so the key silently came from
+        OPENAI_API_KEY instead.
+        """
+        from hyperextract.utils.client import PROVIDER_API_KEY_ENV
+
+        # Presets that deliberately ride the OPENAI_API_KEY fallback: OpenAI
+        # itself, Bailian's OpenAI-compatible mode, and vllm (any value works).
+        openai_key_fallback = {"openai", "bailian", "vllm"}
+        for name in PROVIDER_PRESETS:
+            if name in openai_key_fallback:
+                continue
+            assert name in PROVIDER_API_KEY_ENV, name
+            assert PROVIDER_API_KEY_ENV[name], name
 
     def test_trustedrouter_provider(self):
         """TrustedRouter has its own preset with an embedder on the same endpoint."""

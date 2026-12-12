@@ -837,3 +837,46 @@ def test_interactive_init_asks_for_a_separate_llm_for_jina():
     assert "EMBEDDING_ONLY_PROVIDERS" in source
     # The LLM is written from the resolved provider, not the menu choice.
     assert "provider=llm_provider," in source
+
+
+def test_get_llm_config_reads_teamorouter_env_key(tmp_path, monkeypatch):
+    """Empty toml api_key must resolve TEAMOROUTER_API_KEY, not OPENAI_API_KEY."""
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+    monkeypatch.setenv("TEAMOROUTER_API_KEY", "tr-from-env")
+
+    cm = ConfigManager(tmp_path / "config.toml")
+    cm.set_llm(provider="teamorouter", model="glm-5.3", api_key="")
+    cfg = cm.get_llm_config()
+
+    assert cfg.api_key == "tr-from-env"
+    assert cfg.base_url == "https://api.teamorouter.com/v1"
+
+
+def test_provider_lacks_llm_matches_the_library_constant():
+    """The CLI predicate and the client factory must answer from one rule.
+
+    Regression: config.py carried two _provider_lacks_llm definitions (a
+    keep-both merge artifact). The second shadowed the first, so the CLI
+    derived the answer from the presets while create_llm() read a stale
+    hand-written tuple — and the two disagreed about "assetfeed".
+    """
+    from hyperextract.cli.commands.config import _provider_lacks_llm
+    from hyperextract.utils.client import EMBEDDING_ONLY_PROVIDERS, PROVIDER_PRESETS
+
+    for name in PROVIDER_PRESETS:
+        assert _provider_lacks_llm(name) == (name in EMBEDDING_ONLY_PROVIDERS), name
+    assert _provider_lacks_llm("assetfeed") is True
+    assert _provider_lacks_llm("vllm") is False
+    assert _provider_lacks_llm(None) is False
+    assert _provider_lacks_llm("not-a-provider") is False
+
+
+def test_config_module_defines_provider_lacks_llm_once():
+    """A second definition would silently shadow the first one again."""
+    import inspect
+
+    from hyperextract.cli.commands import config as cli_config
+
+    source = inspect.getsource(cli_config)
+    assert source.count("def _provider_lacks_llm(") == 1
