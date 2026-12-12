@@ -94,6 +94,9 @@ llm, emb = create_client(
 # 密钥：ORCAROUTER_API_KEY（回退：OPENAI_API_KEY）。
 llm, emb = create_client("orcarouter")
 
+# Lunomi 使用 LUNOMI_API_KEY 进行对话。请单独配置嵌入模型。
+llm, emb = create_client(llm="lunomi", embedder="openai:text-embedding-3-small")
+
 # Atlas Cloud —— OpenAI 兼容网关，模型 id 带厂商前缀
 # （deepseek-ai/...、moonshotai/...、qwen/...、openai/...、anthropic/...）。
 # 仅 LLM —— 请搭配 OpenAI 兼容嵌入器。

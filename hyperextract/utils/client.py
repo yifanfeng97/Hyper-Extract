@@ -97,6 +97,13 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "gpt-6.1-sol",
         "default_embedder": None,
     },
+    # Lunomi offers separate reasoning and direct IDs. Default to direct
+    # output for extraction. Pair this chat-only preset with an embedder.
+    "lunomi": {
+        "base_url": "https://api.lunomi.io/v1",
+        "default_llm": "deepseek-v4.1-flash-uncensored-nothink",
+        "default_embedder": None,
+    },
     # Cerebras. OpenAI-compatible inference endpoint. `tool_choice` accepts
     # none/auto/required or a named function on every served model, which is what
     # method="function_calling" relies on. "qwen-3.8-27b" is the id used in
@@ -295,6 +302,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "mistral": ("MISTRAL_API_KEY",),
     "cheaperinference": ("CHEAPER_INFERENCE_API_KEY",),
     "api-route": ("API_ROUTE_API_KEY",),
+    "lunomi": ("LUNOMI_API_KEY",),
     "cerebras": ("CEREBRAS_API_KEY",),
     "jina": ("JINA_API_KEY",),
     "atlascloud": ("ATLASCLOUD_API_KEY",),
@@ -570,6 +578,12 @@ def create_llm(
     config.update(kwargs)
 
     provider = config.get("provider", "")
+
+    if provider == "lunomi" and not config.get("api_key"):
+        # An OpenAI key may be present for the separately configured embedder.
+        config["api_key"] = os.environ.get("LUNOMI_API_KEY", "")
+        if not config["api_key"]:
+            raise ValueError("Set LUNOMI_API_KEY or supply api_key for Lunomi chat.")
 
     if provider in EMBEDDING_ONLY_PROVIDERS:
         raise ValueError(

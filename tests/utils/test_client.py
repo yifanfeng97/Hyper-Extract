@@ -203,6 +203,27 @@ class TestCreateLLM:
         llm = create_llm("ollama")
         assert llm.openai_api_key.get_secret_value() == "ollama-from-env"
 
+    def test_lunomi_is_chat_only(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_API_KEY", "separate-embedder")
+        monkeypatch.setenv("LUNOMI_API_KEY", "fixture")
+        llm = create_llm("lunomi")
+        assert llm.model_name == "deepseek-v4.1-flash-uncensored-nothink"
+        assert llm.openai_api_base == "https://api.lunomi.io/v1"
+        assert llm.openai_api_key.get_secret_value() == "fixture"
+        assert PROVIDER_PRESETS["lunomi"]["default_embedder"] is None
+
+    def test_lunomi_does_not_reuse_embedder_key(self, monkeypatch):
+        monkeypatch.delenv("LUNOMI_API_KEY", raising=False)
+        monkeypatch.setenv("OPENAI_API_KEY", "separate-embedder")
+        with pytest.raises(ValueError, match="LUNOMI_API_KEY"):
+            create_llm("lunomi")
+
+    def test_lunomi_explicit_overrides(self, monkeypatch):
+        monkeypatch.setenv("LUNOMI_API_KEY", "environment")
+        llm = create_llm("lunomi:qwen4-35b-a3b-uncensored", api_key="explicit")
+        assert llm.model_name == "qwen4-35b-a3b-uncensored"
+        assert llm.openai_api_key.get_secret_value() == "explicit"
+
     def test_create_llm_cerebras(self):
         """Create LLM with cerebras preset (OpenAI-compatible endpoint)."""
         llm = create_llm("cerebras", api_key="csk-test")
