@@ -27,7 +27,11 @@ _PROVIDER_HELP = ", ".join(_CANONICAL_PROVIDERS)
 
 
 def _provider_lacks_llm(provider: str | None) -> bool:
-    """True when a preset serves embeddings but no chat model."""
+    """True when a preset serves embeddings but no chat model.
+
+    ``EMBEDDING_ONLY_PROVIDERS`` is derived from the presets, so the CLI and the
+    client factory answer this question from one rule.
+    """
     from hyperextract.utils.client import EMBEDDING_ONLY_PROVIDERS
 
     return bool(provider) and provider in EMBEDDING_ONLY_PROVIDERS
@@ -48,22 +52,6 @@ def _provider_lacks_embeddings(provider: str | None) -> bool:
     if preset.get("base_url") is None:
         return False
     return _preset_embedder_model(preset) is None
-
-
-def _provider_lacks_llm(provider: str | None) -> bool:
-    """True when a hosted preset is embedder-only (no default LLM model).
-
-    Self-hosted presets (``base_url`` is None, e.g. vllm) are exempt, as in
-    ``_provider_lacks_embeddings``.
-    """
-    from hyperextract.utils.client import PROVIDER_PRESETS
-
-    if not provider or provider not in PROVIDER_PRESETS:
-        return False
-    preset = PROVIDER_PRESETS[provider]
-    if preset.get("base_url") is None:
-        return False
-    return not preset.get("default_llm")
 
 
 def _preset_embedder_model(preset: dict) -> str | None:

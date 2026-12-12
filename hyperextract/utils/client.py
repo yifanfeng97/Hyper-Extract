@@ -275,9 +275,20 @@ GOOGLE_PROVIDERS = ("google", "gemini")
 LOCAL_PROVIDERS = ("vllm", "ollama")
 
 # Providers that serve embeddings but no chat model usable for extraction.
-# Distinct from a preset whose default_llm is None because the user supplies
-# the model (vllm): there is no model to supply here.
-EMBEDDING_ONLY_PROVIDERS = ("jina",)
+# Derived from the presets instead of hand-listed: a hosted preset with a
+# default embedder and no default LLM is embeddings-only. A self-hosted preset
+# (base_url None, e.g. vllm) is exempt because what its endpoint serves depends
+# on what the user runs behind it — its default_llm is None only because the
+# user supplies the model. Deriving this is what keeps it in step when a new
+# embeddings-only preset is registered; the hand-written tuple had already
+# fallen behind the "assetfeed" preset.
+EMBEDDING_ONLY_PROVIDERS = tuple(
+    name
+    for name, preset in PROVIDER_PRESETS.items()
+    if preset.get("base_url") is not None
+    and not preset.get("default_llm")
+    and preset.get("default_embedder")
+)
 
 # Native (non-OpenAI-compatible) LLM providers — do not fall back to
 # OPENAI_API_KEY when their own env vars are unset.
@@ -304,6 +315,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "llmbuzz": ("LLM_BUZZ_API_KEY",),
     "llmtr": ("LLMTR_API_KEY",),
     "trustedrouter": ("TRUSTEDROUTER_API_KEY",),
+    "teamorouter": ("TEAMOROUTER_API_KEY",),
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
