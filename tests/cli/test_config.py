@@ -837,3 +837,36 @@ def test_interactive_init_asks_for_a_separate_llm_for_jina():
     assert "EMBEDDING_ONLY_PROVIDERS" in source
     # The LLM is written from the resolved provider, not the menu choice.
     assert "provider=llm_provider," in source
+
+
+def test_get_llm_and_embedder_config_read_fireworks_env_key(tmp_path, monkeypatch):
+    """Empty toml api_key must resolve FIREWORKS_API_KEY, ahead of OPENAI_API_KEY."""
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-win")
+    monkeypatch.setenv("FIREWORKS_API_KEY", "fw-from-env")
+
+    cm = ConfigManager(tmp_path / "config.toml")
+    cm.set_llm(
+        provider="fireworks",
+        model="accounts/fireworks/models/kimi-k3p1-pro",
+        api_key="",
+    )
+    cm.set_embedder(
+        provider="fireworks", model="fireworks/qwen3-embedding-8b", api_key=""
+    )
+
+    llm_cfg = cm.get_llm_config()
+    assert llm_cfg.api_key == "fw-from-env"
+    assert llm_cfg.base_url == "https://api.fireworks.ai/inference/v1"
+    emb_cfg = cm.get_embedder_config()
+    assert emb_cfg.api_key == "fw-from-env"
+    assert emb_cfg.base_url == "https://api.fireworks.ai/inference/v1"
+
+
+def test_interactive_init_lists_fireworks():
+    """he config init provider list includes Fireworks AI."""
+    import inspect
+
+    from hyperextract.cli.commands.config import init
+
+    assert '"fireworks"' in inspect.getsource(init)
