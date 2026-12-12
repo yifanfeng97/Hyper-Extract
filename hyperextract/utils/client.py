@@ -232,6 +232,20 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # Fireworks AI. OpenAI-compatible /v1/chat/completions and /v1/embeddings
+    # under one base URL and key, so a single preset covers both halves.
+    # `tool_choice` accepts {"type": "function", "function": {"name": ...}},
+    # which is what method="function_calling" relies on. Two id namespaces
+    # coexist: chat ids are "accounts/fireworks/models/<slug>" with dots
+    # written as "p" (kimi-k3p1-pro is Kimi K3.1 Pro), while embedding ids are
+    # "fireworks/<slug>". qwen3-embedding-8b is the serverless embedder; the
+    # 4b / 0p6b variants and the voyage-* ids need a dedicated deployment
+    # (docs.fireworks.ai, 2026-11-19).
+    "fireworks": {
+        "base_url": "https://api.fireworks.ai/inference/v1",
+        "default_llm": "accounts/fireworks/models/kimi-k3p1-pro",
+        "default_embedder": "fireworks/qwen3-embedding-8b",
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -303,6 +317,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "cloudgpu": ("CLOUDGPU_API_KEY",),
     "llmbuzz": ("LLM_BUZZ_API_KEY",),
     "llmtr": ("LLMTR_API_KEY",),
+    "fireworks": ("FIREWORKS_API_KEY",),
     "trustedrouter": ("TRUSTEDROUTER_API_KEY",),
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),

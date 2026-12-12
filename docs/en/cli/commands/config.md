@@ -35,6 +35,7 @@ Initialize configuration. This is the **lazy one-step setup** — if you pass `-
 - **Ollama preset**: `gpt-oss:20b` + `embeddinggemma` on `http://localhost:11434/v1` (local; the key is required but ignored — pass any value, e.g. `-k ollama`)
 - **Cerebras preset**: `qwen-3.8-27b` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder; key `CEREBRAS_API_KEY`)
 - **Mistral AI preset**: `mistral-large-latest` + `mistral-embed` (LLM and embedder on one key `MISTRAL_API_KEY`)
+- **Fireworks AI preset**: `accounts/fireworks/models/kimi-k3p1-pro` + `fireworks/qwen3-embedding-8b` (LLM and embedder on one key `FIREWORKS_API_KEY`)
 - **Moonshot (Kimi) preset**: `kimi-k3.1-pro` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder; key `MOONSHOT_API_KEY`)
 - **CloudGPU preset**: `deepseek-v4.1-flash` (LLM only — no embedder preset, configure an embedding provider separately; key `CLOUDGPU_API_KEY`)
 - **Jina AI preset**: `jina-embeddings-v5-text-small` (embedder only — no LLM, pair with any LLM provider; key `JINA_API_KEY`)
@@ -49,7 +50,7 @@ he config init [OPTIONS]
 
 | Option | Short | Description |
 |--------|-------|-------------|
-| `--provider` | `-p` | Provider preset (`openai` / `anthropic` / `google` / `orcarouter` / `atlascloud` / `trustedrouter` / `runcrate` / `moonshot` / `mistral` / `cerebras` / `deepseek` / `bailian` / `ollama` / `vllm`) |
+| `--provider` | `-p` | Provider preset (`openai` / `anthropic` / `google` / `orcarouter` / `atlascloud` / `trustedrouter` / `runcrate` / `fireworks` / `moonshot` / `mistral` / `cerebras` / `deepseek` / `bailian` / `ollama` / `vllm`) |
 | `--provider` | `-p` | Provider preset (`openai` / `anthropic` / `google` / `orcarouter` / `atlascloud` / `trustedrouter` / `runcrate` / `cloudgpu` / `deepseek` / `bailian` / `vllm`) |
 | `--api-key` | `-k` | API key for both LLM and embedder |
 | `--base-url` | `-u` | Custom API base URL (optional) |
@@ -91,6 +92,9 @@ he config embedder -p openai -k sk-your-openai-key
 
 # Mistral AI (LLM and embedder on one key)
 he config init -p mistral -k your-mistral-key
+
+# Fireworks AI (LLM and embedder on one key)
+he config init -p fireworks -k fw_your-fireworks-key
 
 # Moonshot / Kimi (LLM only — pair with an OpenAI-compatible embedder)
 he config llm -p moonshot -k your-moonshot-key
@@ -162,7 +166,7 @@ he config llm [OPTIONS]
 | Option | Short | Description |
 |--------|-------|-------------|
 | `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `deepseek`, `bailian`, `ollama`, `vllm`) |
-| `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `moonshot`, `mistral`, `cerebras`, `deepseek`, `bailian`, `vllm`) |
+| `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `fireworks`, `moonshot`, `mistral`, `cerebras`, `deepseek`, `bailian`, `vllm`) |
 | `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `cloudgpu`, `deepseek`, `bailian`, `vllm`) |
 | `--api-key` | `-k` | LLM API key |
 | `--model` | `-m` | LLM model name |
@@ -207,7 +211,7 @@ he config embedder [OPTIONS]
 | Option | Short | Description |
 |--------|-------|-------------|
 | `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `deepseek`, `bailian`, `ollama`, `vllm`) |
-| `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `moonshot`, `mistral`, `cerebras`, `deepseek`, `bailian`, `vllm`) |
+| `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `fireworks`, `moonshot`, `mistral`, `cerebras`, `deepseek`, `bailian`, `vllm`) |
 | `--provider` | `-p` | Provider preset (e.g. `openai`, `anthropic`, `google`, `orcarouter`, `atlascloud`, `trustedrouter`, `runcrate`, `cloudgpu`, `deepseek`, `bailian`, `vllm`) |
 | `--api-key` | `-k` | Embedder API key |
 | `--model` | `-m` | Embedder model name |

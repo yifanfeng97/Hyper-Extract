@@ -475,6 +475,7 @@ def init(
         ("google", "Google Gemini", "native SDK"),
         ("atlascloud", "Atlas Cloud", "https://api.atlascloud.ai/v1"),
         ("runcrate", "Runcrate", "https://api.runcrate.ai/v1"),
+        ("fireworks", "Fireworks AI", "https://api.fireworks.ai/inference/v1"),
         ("moonshot", "Moonshot 月之暗面", "https://api.moonshot.ai/v1"),
         ("mistral", "Mistral AI", "https://api.mistral.ai/v1"),
         ("cerebras", "Cerebras", "https://api.cerebras.ai/v1"),
