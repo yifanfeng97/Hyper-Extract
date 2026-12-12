@@ -205,6 +205,26 @@ llm, emb = create_client(
 # The *-latest ids are rolling aliases; pin a dated id to keep results stable.
 ```
 
+### Fireworks AI
+
+```python
+from hyperextract import create_client
+
+# Fireworks serves OpenAI-compatible /v1/chat/completions and
+# /v1/embeddings under one base URL, so one key covers both halves.
+# Key: FIREWORKS_API_KEY.
+llm, emb = create_client(
+    llm="fireworks",  # default model: accounts/fireworks/models/kimi-k3p1-pro
+    embedder="fireworks",  # default embedder: fireworks/qwen3-embedding-8b
+)
+# Or override the model:
+# create_client(llm="fireworks:accounts/fireworks/models/deepseek-v4p1-flash", ...)
+# Chat ids carry the accounts/fireworks/models/ prefix and write dots as
+# "p" (kimi-k3p1-pro is Kimi K3.1 Pro); embedding ids are "fireworks/<slug>".
+# Only qwen3-embedding-8b is serverless — the smaller Qwen3 and voyage-*
+# embedders need a dedicated deployment.
+```
+
 ### Moonshot (Kimi)
 
 ```python
@@ -312,6 +332,7 @@ print(f"Nodes: {len(graph.nodes)}, Edges: {len(graph.edges)}")
 | **Ollama** | `he config init -p ollama -k ollama` (key value ignored) |
 | **Cerebras** | `he config llm -p cerebras -k csk-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **Mistral AI** | `he config init -p mistral -k your-mistral-key` |
+| **Fireworks AI** | `he config init -p fireworks -k fw_xxx` |
 | **Moonshot (Kimi)** | `he config llm -p moonshot -k sk-moonshot-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **CloudGPU** | `he config init -p cloudgpu -k your-cloudgpu-key` + `he config embedder -p openai -k sk-xxx` |
 | **Jina AI** (embedder) | `he config llm -p openai -k sk-xxx` + `he config embedder -p jina -k jina-xxx` |

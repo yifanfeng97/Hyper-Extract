@@ -377,6 +377,28 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_fireworks(self):
+        """Create LLM with fireworks preset (OpenAI-compatible endpoint)."""
+        llm = create_llm("fireworks", api_key="fw-test")
+        assert llm.model_name == "accounts/fireworks/models/kimi-k3p1-pro"
+        assert llm.openai_api_base == "https://api.fireworks.ai/inference/v1"
+
+    def test_create_llm_fireworks_model_override(self):
+        """An accounts/fireworks/models/ id after the colon is kept whole."""
+        llm = create_llm(
+            "fireworks:accounts/fireworks/models/deepseek-v4p1-flash",
+            api_key="fw-test",
+        )
+        assert llm.model_name == "accounts/fireworks/models/deepseek-v4p1-flash"
+        assert llm.openai_api_base == "https://api.fireworks.ai/inference/v1"
+
+    def test_create_llm_fireworks_env_key(self, monkeypatch):
+        """Fireworks key is read from FIREWORKS_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("FIREWORKS_API_KEY", "fw-from-env")
+        llm = create_llm("fireworks")
+        assert llm.openai_api_key.get_secret_value() == "fw-from-env"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -520,6 +542,18 @@ class TestCreateEmbedder:
         )
         assert emb._client.api_key == "af-from-env"
         assert emb._max_batch_size <= 64
+
+    def test_create_embedder_fireworks(self):
+        """Fireworks embedder uses CompatibleEmbeddings on the same endpoint."""
+        emb = create_embedder("fireworks", api_key="fw-test")
+        assert isinstance(emb, CompatibleEmbeddings)
+        assert emb._model == "fireworks/qwen3-embedding-8b"
+
+    def test_create_embedder_fireworks_env_key(self, monkeypatch):
+        """Fireworks embedder reads FIREWORKS_API_KEY when api_key is omitted."""
+        monkeypatch.setenv("FIREWORKS_API_KEY", "fw-from-env")
+        emb = create_embedder("fireworks")
+        assert emb._client.api_key == "fw-from-env"
 
     def test_create_embedder_orcarouter(self):
         """OrcaRouter embedder uses CompatibleEmbeddings (custom base_url)."""
@@ -1015,6 +1049,14 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
         assert preset["default_embedder"] is None
+
+    def test_fireworks_provider(self):
+        """Fireworks has its own preset with an embedder on the same endpoint."""
+        assert "fireworks" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["fireworks"]
+        assert preset["base_url"] == "https://api.fireworks.ai/inference/v1"
+        assert preset["default_llm"] == "accounts/fireworks/models/kimi-k3p1-pro"
+        assert preset["default_embedder"] == "fireworks/qwen3-embedding-8b"
 
     def test_orcarouter_provider(self):
         """OrcaRouter has its own preset (OpenAI-compatible, named models)."""

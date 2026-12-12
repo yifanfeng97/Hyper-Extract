@@ -1,6 +1,6 @@
 # Provider System
 
-Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **AssetFeed** (embeddings), **Jina AI** (embeddings), and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
+Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **AssetFeed** (embeddings), **Jina AI** (embeddings), **Fireworks AI**, and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **MartLLM**, and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 
 ---
@@ -31,6 +31,7 @@ Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**,
 | **Morse** | `z-ai/glm-5.3-flash-uncensored`, `deepseek-ai/deepseek-v4.1-flash-uncensored`, `google/gemma-4-26b-a4b-uncensored`, `deepseek/deepseek-v4.1-flash` | ✅ | ✅ | Private OpenAI-compatible inference API with vendor-prefixed model ids; the catalog includes uncensored variants next to standard models (list: `GET https://inference.trymorse.ai/v1/models`). Default model is `z-ai/glm-5.3-flash-uncensored`. LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `MORSE_API_KEY` |
 | **AssetFeed** | embeddings: `assetfeed/assetfeed-embed-v1` | – | ✅ | Embedder only, no LLM: pair it with an LLM provider (`create_client(llm="openai", embedder="assetfeed")`). OpenAI-format `/embeddings`, 1024 dimensions by default. Documents are truncated at 1024 tokens. Get a key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys); models: [assetfeed.com/models/embeddings](https://assetfeed.com/models/embeddings). Keys: `ASSETFEED_API_KEY` |
 | **MartLLM** | `deepseek/deepseek-v4.1-flash`, `openai/gpt-5.4-mini` | ✅ | ✅ | OpenAI-compatible gateway with vendor-prefixed model ids (list: `GET https://api.martllm.com/v1/models`, prices: https://martllm.com/models). LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `MARTLLM_API_KEY` |
+| **Fireworks AI** | `accounts/fireworks/models/kimi-k3p1-pro`, `accounts/fireworks/models/deepseek-v4p1-flash`, `accounts/fireworks/models/qwen3p8-max` | ✅ | ✅ | OpenAI-compatible `/v1/chat/completions`; `tool_choice` accepts a named function. Chat ids are `accounts/fireworks/models/<slug>` with dots written as `p` (`kimi-k3p1-pro` is Kimi K3.1 Pro). Also serves `/v1/embeddings` (`fireworks/qwen3-embedding-8b` — note the shorter id namespace), so one key covers the LLM and the embedder. Keys: `FIREWORKS_API_KEY` |
 | **Alibaba Bailian** | qwen-plus / qwen-turbo / qwen3.6-plus / deepseek-r1 | ✅ | ✅ | Works out of the box |
 | **Alibaba Bailian** | qwen-max / deepseek-v3 | ❌ | ❌ | Only `json_object`; not compatible with function-calling structured output |
 
@@ -49,6 +50,7 @@ Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**,
 |----------|-------|------------|----------|
 | **OpenAI** | text-embedding-3-small | 1536 | ✅ |
 | **Alibaba Bailian** | text-embedding-v4 | 1024 | ✅ |
+| **Fireworks AI** | fireworks/qwen3-embedding-8b | resizable | documented (untested) |
 | **Jina AI** | jina-embeddings-v5-text-small | 1024 | documented (untested) |
 
 ---
@@ -196,6 +198,15 @@ llm, emb = create_client(
 llm, emb = create_client(
     llm="openai:gpt-4o-mini",
     embedder="jina",  # default embedder: jina-embeddings-v5-text-small
+)
+
+# Fireworks AI — OpenAI-compatible chat and embeddings on one key.
+# Chat ids carry the accounts/fireworks/models/ prefix; embedding ids do not.
+# Key: FIREWORKS_API_KEY. Override model with
+# "fireworks:accounts/fireworks/models/deepseek-v4p1-flash".
+llm, emb = create_client(
+    llm="fireworks",  # default model: accounts/fireworks/models/kimi-k3p1-pro
+    embedder="fireworks",  # default embedder: fireworks/qwen3-embedding-8b
 )
 
 # Local vLLM

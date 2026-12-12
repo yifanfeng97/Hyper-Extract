@@ -35,6 +35,7 @@ he config [COMMAND] [OPTIONS]
 - **Ollama preset**: `gpt-oss:20b` + `embeddinggemma`，地址 `http://localhost:11434/v1`（本地运行；密钥必填但会被忽略，可传任意值，如 `-k ollama`）
 - **Cerebras preset**: `qwen-3.8-27b`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器；密钥 `CEREBRAS_API_KEY`）
 - **Mistral AI preset**: `mistral-large-latest` + `mistral-embed`（LLM 与嵌入器共用一个密钥 `MISTRAL_API_KEY`）
+- **Fireworks AI preset**: `accounts/fireworks/models/kimi-k3p1-pro` + `fireworks/qwen3-embedding-8b`（LLM 与嵌入器共用一个密钥 `FIREWORKS_API_KEY`）
 - **Moonshot (Kimi) preset**: `kimi-k3.1-pro`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器；密钥 `MOONSHOT_API_KEY`）
 - **CloudGPU preset**: `deepseek-v4.1-flash`（仅 LLM —— 无嵌入预设，请单独配置嵌入模型；密钥 `CLOUDGPU_API_KEY`）
 - **Jina AI preset**: `jina-embeddings-v5-text-small`（仅嵌入 —— 无 LLM，请搭配任意 LLM provider；密钥 `JINA_API_KEY`）
@@ -49,7 +50,7 @@ he config init [OPTIONS]
 
 | 选项 | 简写 | 描述 |
 |--------|-------|-------------|
-| `--provider` | `-p` | 提供商 preset (`openai` / `anthropic` / `google` / `orcarouter` / `atlascloud` / `trustedrouter` / `runcrate` / `moonshot` / `mistral` / `cerebras` / `deepseek` / `bailian` / `ollama` / `vllm`) |
+| `--provider` | `-p` | 提供商 preset (`openai` / `anthropic` / `google` / `orcarouter` / `atlascloud` / `trustedrouter` / `runcrate` / `fireworks` / `moonshot` / `mistral` / `cerebras` / `deepseek` / `bailian` / `ollama` / `vllm`) |
 | `--provider` | `-p` | 提供商 preset (`openai` / `anthropic` / `google` / `orcarouter` / `atlascloud` / `trustedrouter` / `runcrate` / `cloudgpu` / `deepseek` / `bailian` / `vllm`) |
 | `--api-key` | `-k` | LLM 和嵌入模型的 API 密钥 |
 | `--base-url` | `-u` | 自定义 API 基础 URL（可选） |
@@ -91,6 +92,9 @@ he config embedder -p openai -k sk-your-openai-key
 
 # Mistral AI（LLM 与嵌入器共用一个密钥）
 he config init -p mistral -k your-mistral-key
+
+# Fireworks AI（LLM 与嵌入器共用一个密钥）
+he config init -p fireworks -k fw_your-fireworks-key
 
 # Moonshot 月之暗面 / Kimi（仅 LLM —— 请搭配 OpenAI 兼容嵌入器）
 he config llm -p moonshot -k your-moonshot-key
@@ -162,7 +166,7 @@ he config llm [OPTIONS]
 | 选项 | 简写 | 描述 |
 |--------|-------|-------------|
 | `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`deepseek`、`bailian`、`ollama`、`vllm`） |
-| `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`moonshot`、`mistral`、`cerebras`、`deepseek`、`bailian`、`vllm`） |
+| `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`fireworks`、`moonshot`、`mistral`、`cerebras`、`deepseek`、`bailian`、`vllm`） |
 | `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`cloudgpu`、`deepseek`、`bailian`、`vllm`） |
 | `--api-key` | `-k` | LLM API 密钥 |
 | `--model` | `-m` | LLM 模型名称 |
@@ -207,7 +211,7 @@ he config embedder [OPTIONS]
 | 选项 | 简写 | 描述 |
 |--------|-------|-------------|
 | `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`deepseek`、`bailian`、`ollama`、`vllm`） |
-| `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`moonshot`、`mistral`、`cerebras`、`deepseek`、`bailian`、`vllm`） |
+| `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`fireworks`、`moonshot`、`mistral`、`cerebras`、`deepseek`、`bailian`、`vllm`） |
 | `--provider` | `-p` | 提供商 preset（如 `openai`、`anthropic`、`google`、`orcarouter`、`atlascloud`、`trustedrouter`、`runcrate`、`cloudgpu`、`deepseek`、`bailian`、`vllm`） |
 | `--api-key` | `-k` | 嵌入模型 API 密钥 |
 | `--model` | `-m` | 嵌入模型名称 |
