@@ -97,6 +97,9 @@ llm, emb = create_client(
 # Key: ORCAROUTER_API_KEY (fallback: OPENAI_API_KEY).
 llm, emb = create_client("orcarouter")
 
+# Lunomi uses LUNOMI_API_KEY for chat. Configure embeddings separately.
+llm, emb = create_client(llm="lunomi", embedder="openai:text-embedding-3-small")
+
 # Atlas Cloud — OpenAI-compatible gateway with vendor-prefixed model ids
 # (deepseek-ai/..., moonshotai/..., qwen/..., openai/..., anthropic/...).
 # LLM only — pair it with an OpenAI-compatible embedder.

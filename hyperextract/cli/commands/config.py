@@ -477,6 +477,7 @@ def init(
         ("runcrate", "Runcrate", "https://api.runcrate.ai/v1"),
         ("moonshot", "Moonshot 月之暗面", "https://api.moonshot.ai/v1"),
         ("mistral", "Mistral AI", "https://api.mistral.ai/v1"),
+        ("lunomi", "Lunomi", "https://api.lunomi.io/v1"),
         ("cerebras", "Cerebras", "https://api.cerebras.ai/v1"),
         ("ollama", "本地 Ollama", "http://localhost:11434/v1"),
         ("cloudgpu", "CloudGPU", "https://cloudgpu.app/v1"),
