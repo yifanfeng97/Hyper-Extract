@@ -666,6 +666,22 @@ def test_native_providers_do_not_borrow_openai_key(tmp_path, monkeypatch):
     assert ConfigManager(cfg_path).get_llm_config().api_key == ""
 
 
+def test_infer_does_not_borrow_openai_key(tmp_path, monkeypatch):
+    """Infer is OpenAI-compatible, but an OpenAI key must never reach it."""
+    cfg_path = _isolate_default_config(tmp_path, monkeypatch)
+    monkeypatch.delenv("INFER_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-env-openai")
+
+    mgr = ConfigManager(cfg_path)
+    mgr.set_llm(provider="infer", model="infer/gpt-6.1-terra:low-cost")
+
+    reloaded = ConfigManager(cfg_path)
+    assert reloaded.get_llm_config().api_key == ""
+    ok, message = reloaded.validate()
+    assert not ok
+    assert "LLM API key" in message
+
+
 def test_get_llm_and_embedder_config_read_ollama_preset(tmp_path, monkeypatch):
     """Ollama resolves OLLAMA_API_KEY and the local base_url for both halves."""
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)

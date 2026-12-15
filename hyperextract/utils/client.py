@@ -232,6 +232,18 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # Infer (by Flow7). OpenAI-compatible gateway whose model ids end in a
+    # route after a colon, such as "infer/gpt-6.1-terra:low-cost" (":low-cost",
+    # ":balanced", ":stable" or ":official"; list, no key needed: GET
+    # https://infer.flow7.org/api/public/catalog). Only the first colon of the
+    # shorthand splits, so "infer:infer/gpt-6.2-sol:low-cost" keeps the route.
+    # LLM only here, so pair it with an OpenAI-compatible embedder. The key
+    # comes from INFER_API_KEY only, never OPENAI_API_KEY (see below).
+    "infer": {
+        "base_url": "https://infer.flow7.org/v1",
+        "default_llm": "infer/gpt-6.1-terra:low-cost",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -283,6 +295,11 @@ EMBEDDING_ONLY_PROVIDERS = ("jina",)
 # OPENAI_API_KEY when their own env vars are unset.
 _NATIVE_LLM_PROVIDERS = ANTHROPIC_PROVIDERS + GOOGLE_PROVIDERS
 
+# OpenAI-compatible providers that must not borrow OPENAI_API_KEY either, so an
+# OpenAI key is never sent to their endpoint (provider -> name used in errors).
+# Without a key of their own, create_llm() and create_embedder() raise.
+_NO_OPENAI_KEY_FALLBACK: dict[str, str] = {"infer": "Infer"}
+
 # Environment variables checked (in order) for each provider's API key.
 PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "anthropic": ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY"),
@@ -307,21 +324,40 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "infer": ("INFER_API_KEY",),
 }
 
 
 def _env_api_key(provider: str) -> str:
     """Return the first non-empty API key from the provider's env vars.
 
-    Falls back to OPENAI_API_KEY for OpenAI-compatible providers.
+    Falls back to OPENAI_API_KEY for OpenAI-compatible providers, except those
+    in _NO_OPENAI_KEY_FALLBACK.
     """
     for var in PROVIDER_API_KEY_ENV.get(provider, ()):
         value = os.environ.get(var, "")
         if value:
             return value
-    if provider not in _NATIVE_LLM_PROVIDERS:
+    if (
+        provider not in _NATIVE_LLM_PROVIDERS
+        and provider not in _NO_OPENAI_KEY_FALLBACK
+    ):
         return os.environ.get("OPENAI_API_KEY", "")
     return ""
+
+
+def _require_own_api_key(provider: str, api_key: str) -> str:
+    """Raise when a _NO_OPENAI_KEY_FALLBACK provider has no key of its own.
+
+    Passing an empty key on would let the OpenAI SDK read OPENAI_API_KEY.
+    """
+    if api_key or provider not in _NO_OPENAI_KEY_FALLBACK:
+        return api_key
+    env_vars = " or ".join(PROVIDER_API_KEY_ENV.get(provider, ()))
+    raise ValueError(
+        f"No {_NO_OPENAI_KEY_FALLBACK[provider]} API key found. "
+        f"Set {env_vars}, or pass api_key=..."
+    )
 
 
 class CompatibleEmbeddings(Embeddings):
@@ -638,7 +674,9 @@ def create_llm(
 
     chat_kwargs: dict[str, Any] = {
         "model": config["model"],
-        "api_key": config["api_key"] or _env_api_key(provider),
+        "api_key": _require_own_api_key(
+            provider, config["api_key"] or _env_api_key(provider)
+        ),
         "base_url": config.get("base_url") or None,
         "temperature": config.get("temperature", 0),
     }
@@ -688,7 +726,9 @@ def create_embedder(
     base_url = config.get("base_url", "")
     uses_custom = bool(base_url and base_url.rstrip("/") != OPENAI_API_URL)
 
-    resolved_key = config["api_key"] or _env_api_key(config.get("provider", ""))
+    resolved_key = _require_own_api_key(
+        provider, config["api_key"] or _env_api_key(provider)
+    )
 
     if uses_custom:
         return CompatibleEmbeddings(
