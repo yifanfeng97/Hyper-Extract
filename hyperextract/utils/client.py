@@ -246,6 +246,14 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "claude-opus-4-8",
         "default_embedder": None,
     },
+    # Claude through a locally installed, signed-in Claude Code CLI
+    # (`claude -p`), so no API key. "sonnet" is the CLI's alias for the latest
+    # Sonnet. LLM only, like "anthropic".
+    "claude-cli": {
+        "base_url": "",
+        "default_llm": "sonnet",
+        "default_embedder": None,
+    },
     # Google Gemini. Uses the native ChatGoogleGenerativeAI client
     # (langchain-google-genai), so base_url is empty. Gemini Developer API
     # has no mature embedder path in this repo — pair with an OpenAI-compatible
@@ -267,6 +275,10 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
 # OpenAI-compatible path.
 ANTHROPIC_PROVIDERS = ("anthropic", "claude")
 
+# Providers that run the local Claude Code CLI. They use the CLI's own login,
+# so an API key is neither required nor read.
+CLAUDE_CLI_PROVIDERS = ("claude-cli",)
+
 # Providers handled by the native langchain-google-genai client.
 GOOGLE_PROVIDERS = ("google", "gemini")
 
@@ -281,7 +293,7 @@ EMBEDDING_ONLY_PROVIDERS = ("jina",)
 
 # Native (non-OpenAI-compatible) LLM providers — do not fall back to
 # OPENAI_API_KEY when their own env vars are unset.
-_NATIVE_LLM_PROVIDERS = ANTHROPIC_PROVIDERS + GOOGLE_PROVIDERS
+_NATIVE_LLM_PROVIDERS = ANTHROPIC_PROVIDERS + GOOGLE_PROVIDERS + CLAUDE_CLI_PROVIDERS
 
 # Environment variables checked (in order) for each provider's API key.
 PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
@@ -603,6 +615,12 @@ def create_llm(
             max_tokens=config.get("max_tokens", 4096),
         )
 
+    if provider in CLAUDE_CLI_PROVIDERS:
+        from hyperextract.utils.claude_cli import ChatClaudeCLI
+
+        options = {k: config[k] for k in ("timeout", "max_concurrency") if k in config}
+        return ChatClaudeCLI(model=config["model"] or "sonnet", **options)
+
     if provider in GOOGLE_PROVIDERS:
         try:
             from langchain_google_genai import ChatGoogleGenerativeAI
@@ -670,11 +688,11 @@ def create_embedder(
     config = _parse_client_spec(spec, api_key=api_key, default_kind="embedder")
 
     provider = config.get("provider", "")
-    if provider in ANTHROPIC_PROVIDERS:
+    if provider in ANTHROPIC_PROVIDERS + CLAUDE_CLI_PROVIDERS:
         raise ValueError(
             "Anthropic does not provide an embeddings API. Configure a separate "
             "OpenAI-compatible embedder, e.g. "
-            'create_client(llm="anthropic", embedder="openai:text-embedding-3-small", ...) '
+            f'create_client(llm="{provider}", embedder="openai:text-embedding-3-small", ...) '
             "or a local vLLM/bge-m3 endpoint."
         )
     if provider in GOOGLE_PROVIDERS:

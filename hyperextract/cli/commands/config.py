@@ -461,6 +461,7 @@ def init(
     # PROVIDER_PRESETS comes from the module-level import; a local import
     # here would shadow it and break earlier uses inside init().
     from hyperextract.utils.client import (
+        CLAUDE_CLI_PROVIDERS,
         EMBEDDING_ONLY_PROVIDERS,
         LOCAL_PROVIDERS,
     )
@@ -486,6 +487,7 @@ def init(
         ("trustedrouter", "TrustedRouter", "https://api.trustedrouter.com/v1"),
         ("morse", "Morse", "https://inference.trymorse.ai/v1"),
         ("martllm", "MartLLM", "https://api.martllm.com/v1"),
+        ("claude-cli", "Claude Code CLI", "local login, no key"),
         ("vllm", "本地 vLLM", "自定义地址"),
         ("custom", "其他 OpenAI 兼容接口", "自定义地址"),
     ]
@@ -523,6 +525,11 @@ def init(
         llm_base_url = console.input(
             "  LLM Base URL (e.g. http://localhost:8000/v1): "
         ).strip()
+    elif selected in CLAUDE_CLI_PROVIDERS:
+        llm_model = (
+            console.input(f"  Model (default: {default_llm}): ").strip() or default_llm
+        )
+        llm_base_url = ""
     elif selected in EMBEDDING_ONLY_PROVIDERS:
         # Mirror of the "no default embedder" branch in step 3: this provider
         # serves embeddings only, so the LLM has to come from elsewhere.
@@ -558,8 +565,9 @@ def init(
             or preset_url
         )
 
-    llm_api_key = None
-    while not llm_api_key:
+    # The Claude CLI brings its own login; store an empty key and don't prompt.
+    llm_api_key = ""
+    while not llm_api_key and llm_provider not in CLAUDE_CLI_PROVIDERS:
         llm_api_key = console.input("  API Key: ").strip()
         if not llm_api_key:
             if llm_provider in LOCAL_PROVIDERS:

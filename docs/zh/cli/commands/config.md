@@ -29,6 +29,7 @@ he config [COMMAND] [OPTIONS]
 - **百炼 preset**: `qwen3.6-plus` + `text-embedding-v4`
 - **DeepSeek preset**: `deepseek-v4-flash`（仅 LLM —— 无嵌入预设）
 - **Anthropic preset**: `claude-opus-4-8`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器）
+- **Claude Code CLI preset**: `sonnet`（仅 LLM；使用本机 `claude` 登录，无需 API 密钥 —— 请搭配 OpenAI 兼容嵌入器）
 - **OrcaRouter preset**: `orcarouter/auto`（OpenAI 兼容网关；密钥 `ORCAROUTER_API_KEY`）
 - **Atlas Cloud preset**: `deepseek-ai/deepseek-v4-flash`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器；密钥 `ATLASCLOUD_API_KEY`）
 - **Runcrate preset**: `deepseek-ai/DeepSeek-V4.1-Flash` + `BAAI/bge-m3`（LLM 与嵌入器共用一个密钥 `RUNCRATE_API_KEY`）
@@ -69,6 +70,8 @@ he config init -p bailian -k sk-your-api-key-here
 he config llm -p deepseek -k sk-your-deepseek-key
 he config embedder -p openai -k sk-your-openai-key
 
+# Claude Code CLI（仅 LLM；使用本机 `claude` 登录，无需密钥）
+he config llm -p claude-cli -m sonnet
 # Anthropic（仅 LLM —— 请搭配 OpenAI 兼容嵌入器）
 he config llm -p anthropic -k sk-your-anthropic-key
 he config embedder -p openai -k sk-your-openai-key

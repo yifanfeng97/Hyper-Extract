@@ -13,6 +13,7 @@ Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**,
 |----------|-------|:----------------:|:----------:|-------|
 | **OpenAI** | gpt-4o / gpt-4o-mini / gpt-5 | ✅ | ✅ | Native support, recommended |
 | **Anthropic** | claude-opus-4-8 / claude-sonnet-4-6 / claude-haiku-4-5 | ✅ (tool calling) | ✅ | LLM only — no embeddings API (pair with an OpenAI-compatible embedder). Needs `hyperextract[anthropic]` |
+| **Claude Code CLI** | `sonnet`, `opus`, `haiku`, or a full Claude model id | ✅ (`--json-schema`) | ✅ | Runs your locally installed, signed-in `claude` command. No API key. LLM only — pair with an OpenAI-compatible embedder |
 | **Google Gemini** | gemini-3.8-flash / gemini-2.5-flash / gemini-2.5-pro | ✅ (tool calling) | ✅ | LLM only — no embedder path in this repo (pair with an OpenAI-compatible embedder). Needs `hyperextract[google]`. Keys: `GOOGLE_API_KEY` or `GEMINI_API_KEY`. Alias: `gemini` |
 | **DeepSeek** | deepseek-v4-flash / deepseek-v4-pro | ✅ | ✅ | OpenAI-compatible. V4 models default to "thinking" mode, which Hyper-Extract auto-disables (`extra_body`) so structured extraction works. LLM only — no embeddings API. Keys: `DEEPSEEK_API_KEY` |
 | **OrcaRouter** | `orcarouter/auto`, `openai/gpt-4o-mini`, `anthropic/claude-haiku-4-5`, `deepseek/...`, `gemini/...` | ✅ | ✅ | OpenAI-compatible gateway routing 150+ models from OpenAI, Anthropic, Google, DeepSeek, Qwen, MiniMax, xAI behind one endpoint and key. Keys: `ORCAROUTER_API_KEY` |
@@ -69,6 +70,15 @@ llm, emb = create_client("bailian", api_key="sk-xxx")
 # Keys: ANTHROPIC_API_KEY (or CLAUDE_API_KEY) for the LLM, OPENAI_API_KEY for embeddings.
 llm, emb = create_client(
     llm="anthropic",  # default model: claude-opus-4-8 (override with "anthropic:<model>")
+    embedder="openai:text-embedding-3-small",
+)
+
+# Claude Code CLI — runs the local `claude -p` with the login it already has, so
+# the LLM needs no API key. ANTHROPIC_API_KEY is ignored; usage counts against
+# that login's own limits. Each request is a separate process, capped at 4 at
+# once by default. Intended for your own login on your own machine.
+llm, emb = create_client(
+    llm="claude-cli",  # default model: sonnet (override with "claude-cli:opus")
     embedder="openai:text-embedding-3-small",
 )
 

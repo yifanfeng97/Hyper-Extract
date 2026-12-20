@@ -29,6 +29,7 @@ Initialize configuration. This is the **lazy one-step setup** — if you pass `-
 - **Bailian preset**: `qwen3.6-plus` + `text-embedding-v4`
 - **DeepSeek preset**: `deepseek-v4-flash` (LLM only — no embedder preset)
 - **Anthropic preset**: `claude-opus-4-8` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder)
+- **Claude Code CLI preset**: `sonnet` (LLM only; uses the local `claude` login, no API key — pair with an OpenAI-compatible embedder)
 - **OrcaRouter preset**: `orcarouter/auto` (OpenAI-compatible gateway; key `ORCAROUTER_API_KEY`)
 - **Atlas Cloud preset**: `deepseek-ai/deepseek-v4-flash` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder; key `ATLASCLOUD_API_KEY`)
 - **Runcrate preset**: `deepseek-ai/DeepSeek-V4.1-Flash` + `BAAI/bge-m3` (LLM and embedder on one key `RUNCRATE_API_KEY`)
@@ -69,6 +70,8 @@ he config init -p bailian -k sk-your-api-key-here
 he config llm -p deepseek -k sk-your-deepseek-key
 he config embedder -p openai -k sk-your-openai-key
 
+# Claude Code CLI (LLM only; uses the local `claude` login, no key)
+he config llm -p claude-cli -m sonnet
 # Anthropic (LLM only — pair with an OpenAI-compatible embedder)
 he config llm -p anthropic -k sk-your-anthropic-key
 he config embedder -p openai -k sk-your-openai-key
