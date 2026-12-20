@@ -14,6 +14,7 @@ Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google G
 | **OpenAI** | gpt-4o / gpt-4o-mini / gpt-5 | ✅ | ✅ | 官方原生支持，推荐 |
 | **API Route** | gpt-6.1-sol | ✅ | ✅ | OpenAI 兼容 LLM 预设，嵌入模型需单独配置。密钥：`API_ROUTE_API_KEY`。[配置指南](../python/guides/provider-configuration.md#api-route) |
 | **Anthropic** | claude-opus-4-8 / claude-sonnet-4-6 / claude-haiku-4-5 | ✅（工具调用） | ✅ | 仅 LLM——无嵌入接口（请搭配 OpenAI 兼容嵌入器）。需 `hyperextract[anthropic]` |
+| **Claude Code CLI** | `sonnet`、`opus`、`haiku` 或完整的 Claude 模型 id | ✅（`--json-schema`） | ✅ | 调用本机已安装并登录的 `claude` 命令，无需 API 密钥。仅 LLM——请搭配 OpenAI 兼容嵌入器 |
 | **Google Gemini** | gemini-3.8-flash / gemini-2.5-flash / gemini-2.5-pro | ✅（工具调用） | ✅ | 仅 LLM——本仓库无成熟嵌入路径（请搭配 OpenAI 兼容嵌入器）。需 `hyperextract[google]`。密钥：`GOOGLE_API_KEY` 或 `GEMINI_API_KEY`。别名：`gemini` |
 | **DeepSeek** | deepseek-v4-flash / deepseek-v4-pro | ✅ | ✅ | OpenAI 兼容。V4 模型默认开启"thinking"模式，Hyper-Extract 会自动关闭以保证结构化抽取可用。仅 LLM——无嵌入接口。密钥：`DEEPSEEK_API_KEY` |
 | **OrcaRouter** | `orcarouter/auto`、`openai/gpt-4o-mini`、`anthropic/claude-haiku-4-5`、`deepseek/...`、`gemini/...` | ✅ | ✅ | OpenAI 兼容网关，用同一端点和密钥路由 OpenAI、Anthropic、Google、DeepSeek、Qwen、MiniMax、xAI 等 150+ 模型。密钥：`ORCAROUTER_API_KEY` |
@@ -67,6 +68,14 @@ llm, emb = create_client("bailian", api_key="sk-xxx")
 # 密钥：LLM 用 ANTHROPIC_API_KEY（或 CLAUDE_API_KEY），嵌入用 OPENAI_API_KEY。
 llm, emb = create_client(
     llm="anthropic",  # 默认模型：claude-opus-4-8（用 "anthropic:<model>" 覆盖）
+    embedder="openai:text-embedding-3-small",
+)
+
+# Claude Code CLI —— 使用本机 `claude -p` 及其已有登录，LLM 无需 API 密钥。
+# 会忽略 ANTHROPIC_API_KEY，用量计入该登录自身的限额。每个请求是一个独立进程，
+# 默认最多同时 4 个。仅供在自己的机器上使用自己的登录。
+llm, emb = create_client(
+    llm="claude-cli",  # 默认模型：sonnet（用 "claude-cli:opus" 覆盖）
     embedder="openai:text-embedding-3-small",
 )
 

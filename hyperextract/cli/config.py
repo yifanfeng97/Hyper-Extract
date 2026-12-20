@@ -13,6 +13,7 @@ import tomli_w
 
 from hyperextract.utils.client import (
     _NATIVE_LLM_PROVIDERS,
+    CLAUDE_CLI_PROVIDERS,
     LOCAL_PROVIDERS,
     PROVIDER_API_KEY_ENV,
     PROVIDER_PRESETS,
@@ -333,7 +334,7 @@ class ConfigManager:
         if llm_config.provider in LOCAL_PROVIDERS:
             if not llm_config.base_url:
                 return False, f"Provider '{llm_config.provider}' requires base_url."
-        elif not llm_config.api_key:
+        elif llm_config.provider not in CLAUDE_CLI_PROVIDERS and not llm_config.api_key:
             return (
                 False,
                 "LLM API key is not configured. Run 'he config llm --api-key YOUR_KEY'",
