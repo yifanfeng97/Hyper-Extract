@@ -358,6 +358,22 @@ class TestCreateLLM:
         monkeypatch.setenv("MORSE_API_KEY", "morse-from-env")
         llm = create_llm("morse")
         assert llm.openai_api_key.get_secret_value() == "morse-from-env"
+    def test_create_llm_worldrouter(self, monkeypatch):
+        """Resolve the named route and its key instead of the OpenAI fallback."""
+        monkeypatch.setenv("OPENAI_API_KEY", "openai-test-key")
+        monkeypatch.setenv("WORLDROUTER_API_KEY", "worldrouter-test-key")
+        llm = create_llm("worldrouter")
+        assert llm.model_name == "deepseek-v4-flash"
+        assert llm.openai_api_base == "https://inference-api.worldrouter.ai/v1"
+        assert llm.openai_api_key.get_secret_value() == "worldrouter-test-key"
+
+    def test_create_llm_worldrouter_model_override(self):
+        """Model IDs containing a routing suffix must remain intact."""
+        llm = create_llm("worldrouter:sonnet-4-6:value-lite", api_key="test-key")
+        assert llm.model_name == "sonnet-4-6:value-lite"
+        assert llm.openai_api_base == "https://inference-api.worldrouter.ai/v1"
+        assert PROVIDER_PRESETS["worldrouter"]["default_embedder"] is None
+
     def test_create_llm_martllm(self):
         """Create LLM with martllm preset (OpenAI-compatible gateway)."""
         llm = create_llm("martllm", api_key="ull-test")

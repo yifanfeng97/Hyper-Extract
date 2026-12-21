@@ -1,5 +1,24 @@
 # Provider System
 
+## WorldRouter
+
+[WorldRouter](https://www.worldrouter.ai) is available as an OpenAI-compatible
+chat-completions preset at `https://inference-api.worldrouter.ai/v1`.
+Set `WORLDROUTER_API_KEY` to your WorldRouter key. The preset defaults to
+`deepseek-v4-flash`; use `worldrouter:<model-id>` to select another model from
+the authenticated `/models` endpoint. Model IDs, including colon suffixes, are
+passed through unchanged. Structured-output support depends on the selected model.
+
+```python
+llm, emb = create_client(
+    llm="worldrouter",
+    embedder="openai:text-embedding-3-small",
+)
+```
+
+Configure embeddings separately (the example also requires `OPENAI_API_KEY`).
+The CLI setup wizard offers the same WorldRouter preset.
+
 Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **AssetFeed** (embeddings), **Jina AI** (embeddings), and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **MartLLM**, and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 

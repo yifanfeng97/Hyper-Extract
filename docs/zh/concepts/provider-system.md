@@ -1,5 +1,23 @@
 # Provider 系统
 
+## WorldRouter
+
+[WorldRouter](https://www.worldrouter.ai) 提供 OpenAI 兼容的 Chat Completions
+预设，地址为 `https://inference-api.worldrouter.ai/v1`。
+将 WorldRouter 密钥设置到 `WORLDROUTER_API_KEY`。默认模型为
+`deepseek-v4-flash`；可通过 `worldrouter:<model-id>` 选择鉴权 `/models`
+接口返回的其他模型。模型 ID（包括冒号后缀）原样传递，结构化输出能力取决于所选模型。
+
+```python
+llm, emb = create_client(
+    llm="worldrouter",
+    embedder="openai:text-embedding-3-small",
+)
+```
+
+嵌入模型需单独配置（此示例还需设置 `OPENAI_API_KEY`）。CLI 配置向导也提供
+WorldRouter 预设。
+
 Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google Gemini**、**阿里云百炼**、**DeepSeek**、**OrcaRouter**、**Atlas Cloud**、**Runcrate**、**Cerebras**、**Mistral AI**、**Moonshot (Kimi)**、**Cheaper Inference**、**CloudGPU**、**llm.buzz**、**LLMTR**、**TrustedRouter**、**Morse**、**AssetFeed**（嵌入）、**Jina AI**（嵌入）、**本地 Ollama**、**本地 vLLM**。统一使用 `create_client()` 接口，仅需修改第一行。
 Hyper-Extract 支持以下接入方式：**OpenAI**、**Anthropic**、**Google Gemini**、**阿里云百炼**、**DeepSeek**、**OrcaRouter**、**Atlas Cloud**、**Runcrate**、**Cerebras**、**Mistral AI**、**Moonshot (Kimi)**、**Cheaper Inference**、**CloudGPU**、**llm.buzz**、**LLMTR**、**MartLLM**、**本地 Ollama**、**本地 vLLM**。统一使用 `create_client()` 接口，仅需修改第一行。
 
