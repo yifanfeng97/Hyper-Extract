@@ -224,6 +224,13 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "glm-5.3",
         "default_embedder": None,
     },
+    # WorldRouter uses OpenAI-compatible chat completions. Configure embeddings
+    # separately; model IDs are passed through without adding a vendor prefix.
+    "worldrouter": {
+        "base_url": "https://inference-api.worldrouter.ai/v1",
+        "default_llm": "deepseek-v4-flash",
+        "default_embedder": None,
+    },
     # MartLLM. OpenAI-compatible gateway with vendor-prefixed model ids such as
     # "deepseek/deepseek-v4.1-flash" (list: GET https://api.martllm.com/v1/models).
     # LLM only here, so pair it with an OpenAI-compatible embedder.
@@ -307,6 +314,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "worldrouter": ("WORLDROUTER_API_KEY",),
 }
 
 
