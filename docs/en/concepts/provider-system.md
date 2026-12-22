@@ -1,6 +1,6 @@
 # Provider System
 
-Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **AssetFeed** (embeddings), **Jina AI** (embeddings), and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
+Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **TrustedRouter**, **Morse**, **Fluence Inference**, **AssetFeed** (embeddings), **Jina AI** (embeddings), and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**, **Google Gemini**, **Alibaba Bailian**, **DeepSeek**, **OrcaRouter**, **Atlas Cloud**, **Runcrate**, **Cerebras**, **Mistral AI**, **Moonshot (Kimi)**, **Cheaper Inference**, **CloudGPU**, **llm.buzz**, **LLMTR**, **MartLLM**, and local **Ollama** or **vLLM**. All use the same `create_client()` interface — only the first line changes.
 
 ---
@@ -29,6 +29,7 @@ Hyper-Extract supports these ways to connect to LLMs: **OpenAI**, **Anthropic**,
 | **LLMTR** | `qwen/qwen3.8-27b-free`, `llmtr/qwen3-8-27b` | ✅ | ✅ | OpenAI-compatible gateway. Default model is the free `qwen/qwen3.8-27b-free`. `llmtr/...` ids keep the `llmtr/` prefix (override with `llmtr:llmtr/qwen3-8-27b`). Also serves embeddings (`llmtr/embeddingmagibu-200m`), so one key covers the LLM and the embedder. Keys: `LLMTR_API_KEY` |
 | **TrustedRouter** | `deepseek/deepseek-v4-flash`, `anthropic/claude-sonnet-4.5`, `trustedrouter/auto` | ✅ | ✅ | OpenAI-compatible gateway with vendor-prefixed model ids (list, no key needed: `GET https://api.trustedrouter.com/v1/models`). Default model is the fixed, low-cost `deepseek/deepseek-v4-flash`; `trustedrouter/auto` routes per request and its price varies by route. Also serves embeddings (`openai/text-embedding-3-small`), so one key covers the LLM and the embedder. Keys: `TRUSTEDROUTER_API_KEY` |
 | **Morse** | `z-ai/glm-5.3-flash-uncensored`, `deepseek-ai/deepseek-v4.1-flash-uncensored`, `google/gemma-4-26b-a4b-uncensored`, `deepseek/deepseek-v4.1-flash` | ✅ | ✅ | Private OpenAI-compatible inference API with vendor-prefixed model ids; the catalog includes uncensored variants next to standard models (list: `GET https://inference.trymorse.ai/v1/models`). Default model is `z-ai/glm-5.3-flash-uncensored`. LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `MORSE_API_KEY` |
+| **Fluence Inference** | `deepseek/deepseek-v4.1-flash`, `z-ai/glm-5.3-flashx`, `openai/gpt-oss-120b` | ✅ | ✅ | OpenAI-compatible inference API with vendor-prefixed model ids (list, no key needed: `GET https://api.fluence.cloud/v1/models`). Default model is `deepseek/deepseek-v4.1-flash`. It also serves embeddings (`openai/text-embedding-3-small`), so one key covers the LLM and the embedder. Key: `FLUENCE_API_KEY` |
 | **AssetFeed** | embeddings: `assetfeed/assetfeed-embed-v1` | – | ✅ | Embedder only, no LLM: pair it with an LLM provider (`create_client(llm="openai", embedder="assetfeed")`). OpenAI-format `/embeddings`, 1024 dimensions by default. Documents are truncated at 1024 tokens. Get a key at [assetfeed.com/api-keys](https://assetfeed.com/api-keys); models: [assetfeed.com/models/embeddings](https://assetfeed.com/models/embeddings). Keys: `ASSETFEED_API_KEY` |
 | **MartLLM** | `deepseek/deepseek-v4.1-flash`, `openai/gpt-5.4-mini` | ✅ | ✅ | OpenAI-compatible gateway with vendor-prefixed model ids (list: `GET https://api.martllm.com/v1/models`, prices: https://martllm.com/models). LLM only in this preset (pair with an OpenAI-compatible embedder). Keys: `MARTLLM_API_KEY` |
 | **Alibaba Bailian** | qwen-plus / qwen-turbo / qwen3.6-plus / deepseek-r1 | ✅ | ✅ | Works out of the box |
@@ -144,6 +145,14 @@ llm, emb = create_client(
 llm, emb = create_client(
     llm="martllm",  # default model: deepseek/deepseek-v4.1-flash
     embedder="openai:text-embedding-3-small",
+)
+
+# Fluence Inference - OpenAI-compatible inference API with vendor-prefixed ids.
+# Serves embeddings too, so one key covers both.
+# Key: FLUENCE_API_KEY. Override model with "fluence:z-ai/glm-5.3-flashx".
+llm, emb = create_client(
+    llm="fluence",  # default model: deepseek/deepseek-v4.1-flash
+    embedder="fluence",  # default embedder: openai/text-embedding-3-small
 )
 
 # Ollama — local runtime, OpenAI-compatible on http://localhost:11434/v1.
