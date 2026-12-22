@@ -358,6 +358,25 @@ class TestCreateLLM:
         monkeypatch.setenv("MORSE_API_KEY", "morse-from-env")
         llm = create_llm("morse")
         assert llm.openai_api_key.get_secret_value() == "morse-from-env"
+    def test_create_llm_fluence(self):
+        """Create LLM with fluence preset (OpenAI-compatible inference API)."""
+        llm = create_llm("fluence", api_key="fluence-test")
+        assert llm.model_name == "deepseek/deepseek-v4.1-flash"
+        assert llm.openai_api_base == "https://api.fluence.cloud/v1"
+
+    def test_create_llm_fluence_model_override(self):
+        """A vendor-prefixed model id after the colon is kept whole."""
+        llm = create_llm("fluence:z-ai/glm-5.3-flashx", api_key="fluence-test")
+        assert llm.model_name == "z-ai/glm-5.3-flashx"
+        assert llm.openai_api_base == "https://api.fluence.cloud/v1"
+
+    def test_create_llm_fluence_env_key(self, monkeypatch):
+        """Fluence key is read from FLUENCE_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("FLUENCE_API_KEY", "fluence-from-env")
+        llm = create_llm("fluence")
+        assert llm.openai_api_key.get_secret_value() == "fluence-from-env"
+
     def test_create_llm_martllm(self):
         """Create LLM with martllm preset (OpenAI-compatible gateway)."""
         llm = create_llm("martllm", api_key="ull-test")
@@ -1000,6 +1019,14 @@ class TestProviderPresets:
         assert preset["base_url"] == "https://inference.trymorse.ai/v1"
         assert preset["default_llm"] == "z-ai/glm-5.3-flash-uncensored"
         assert preset["default_embedder"] is None
+
+    def test_fluence_provider(self):
+        """Fluence has its own preset with an embedder on the same endpoint."""
+        assert "fluence" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["fluence"]
+        assert preset["base_url"] == "https://api.fluence.cloud/v1"
+        assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] == "openai/text-embedding-3-small"
 
     def test_assetfeed_provider(self):
         """AssetFeed is an embedder-only preset."""
