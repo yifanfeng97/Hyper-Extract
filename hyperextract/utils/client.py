@@ -207,6 +207,16 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "z-ai/glm-5.3-flash-uncensored",
         "default_embedder": None,
     },
+    # Fluence Inference. OpenAI-compatible API (Fluence AI Inference) with
+    # vendor-prefixed model ids such as "deepseek/deepseek-v4.1-flash" (list, no
+    # key needed: GET https://api.fluence.cloud/v1/models). It also serves
+    # embeddings, so one key covers both the LLM and the embedder
+    # ("openai/text-embedding-3-small"). Key: FLUENCE_API_KEY.
+    "fluence": {
+        "base_url": "https://api.fluence.cloud/v1",
+        "default_llm": "deepseek/deepseek-v4.1-flash",
+        "default_embedder": "openai/text-embedding-3-small",
+    },
     # AssetFeed. Embeddings only (OpenAI-format POST {base_url}/embeddings, 1024
     # dims by default, up to 64 inputs per request). It has no LLM here, so
     # default_llm is None - pair it with an LLM provider.
@@ -305,6 +315,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "llmtr": ("LLMTR_API_KEY",),
     "trustedrouter": ("TRUSTEDROUTER_API_KEY",),
     "morse": ("MORSE_API_KEY",),
+    "fluence": ("FLUENCE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
 }
