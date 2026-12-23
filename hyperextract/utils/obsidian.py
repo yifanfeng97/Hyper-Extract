@@ -36,8 +36,8 @@ _WHITESPACE = re.compile(r"\s+")
 _WIKILINK_METACHARS = re.compile(r"[\[\]|#^]")
 
 # Conservative "safe to emit unquoted" YAML plain-scalar charset.
-_SAFE_PLAIN = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9 _./()\-]*$")
-_NUMERIC = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
+# A leading digit can trigger implicit typing as a date, hex integer, etc.
+_SAFE_PLAIN = re.compile(r"^[A-Za-z_][A-Za-z0-9 _./()\-]*$")
 _YAML_RESERVED = {"", "~", "true", "false", "yes", "no", "on", "off", "null", "none"}
 
 # Field names checked (in order) when guessing a node title / type, or an edge
@@ -58,8 +58,6 @@ def _needs_quote(text: str) -> bool:
     if text.strip() != text:  # leading/trailing whitespace
         return True
     if text.lower() in _YAML_RESERVED:
-        return True
-    if _NUMERIC.match(text):
         return True
     return not _SAFE_PLAIN.match(text)
 
