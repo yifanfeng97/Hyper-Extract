@@ -98,6 +98,8 @@ class TestFrontmatter:
         data = {
             "name": "Apple: the fruit",  # colon -> must be quoted
             "count": 3,
+            "id": "2025-01-02",
+            "aliases": ["0x10", "1_000", "0123"],
             "ratio": 1.5,
             "active": True,
             "missing": None,
