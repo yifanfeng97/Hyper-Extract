@@ -23,7 +23,11 @@ from hyperextract.utils.exporters import (
     export_to_jsonld,
     export_to_cypher,
 )
-from hyperextract.utils.exporters.common import default_edge_id, resolve_export_file
+from hyperextract.utils.exporters.common import (
+    default_edge_id,
+    resolve_export_file,
+    xml_escape,
+)
 from hyperextract.utils.exporters.ka import (
     GRAPH_TYPE_ERROR,
     GraphTypeError,
@@ -225,6 +229,62 @@ class TestGraphMLPairwise:
 
 def _load_jsonld(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+class TestGraphMLWhitespaceRoundTrip:
+    """An XML parser rewrites raw tab/LF/CR; the export must survive that.
+
+    Regression: xml_escape() handled only ``& < > " '``, so a node id holding
+    whitespace was silently rewritten on read-back — and because attribute-value
+    normalization maps tab, LF and CR all to a single space, distinct ids
+    collapsed onto one another.
+    """
+
+    WHITESPACE_IDS = ["a\tb", "a\nb", "a\rb", "ab"]
+
+    def test_node_ids_with_whitespace_survive_a_round_trip(self, tmp_path):
+        nodes = [Entity(name=name) for name in self.WHITESPACE_IDS]
+        path = _export_graphml(tmp_path / "g.graphml", nodes, [])
+
+        _root, graph, ns = _parse_graphml(path)
+        parsed = [node.get("id") for node in graph.findall("g:node", ns)]
+        assert parsed == self.WHITESPACE_IDS
+
+    def test_distinct_whitespace_ids_do_not_collapse(self, tmp_path):
+        """The sharpest symptom: three ids read back as one."""
+        nodes = [Entity(name=name) for name in self.WHITESPACE_IDS]
+        path = _export_graphml(tmp_path / "g.graphml", nodes, [])
+
+        _root, graph, ns = _parse_graphml(path)
+        parsed = [node.get("id") for node in graph.findall("g:node", ns)]
+        assert len(set(parsed)) == len(self.WHITESPACE_IDS)
+
+    def test_edge_endpoints_still_match_their_nodes(self, tmp_path):
+        nodes = [Entity(name="a\tb"), Entity(name="ab")]
+        edges = [Relation(source="a\tb", target="ab", relation_type="rel")]
+        path = _export_graphml(tmp_path / "g.graphml", nodes, edges)
+
+        _root, graph, ns = _parse_graphml(path)
+        node_ids = {node.get("id") for node in graph.findall("g:node", ns)}
+        assert _edge_endpoints(graph, ns) == [("a\tb", "ab")]
+        for source, target in _edge_endpoints(graph, ns):
+            assert source in node_ids
+            assert target in node_ids
+
+    def test_data_values_preserve_a_carriage_return(self, tmp_path):
+        """Element content: XML normalizes a literal CR to LF."""
+        nodes = [Entity(name="A", note="line1\rline2")]
+        path = _export_graphml(tmp_path / "g.graphml", nodes, [])
+
+        assert "&#13;" in path.read_text(encoding="utf-8")
+        _root, graph, ns = _parse_graphml(path)
+        notes = [
+            data.text
+            for node in graph.findall("g:node", ns)
+            for data in node.findall("g:data", ns)
+            if data.text and "line1" in data.text
+        ]
+        assert notes == ["line1\rline2"]
 
 
 class TestJSONLDStructuredValues:
@@ -507,6 +567,22 @@ class TestCommonHelpers:
         assert default_edge_id(object(), 1, lambda e: "") == "e1"
         assert default_edge_id(object(), 1, _boom) == "e1"
         assert default_edge_id(object(), 1, lambda e: "rel") == "rel"
+
+    def test_xml_escape_encodes_markup_and_whitespace(self):
+        assert xml_escape("a&b") == "a&amp;b"
+        assert xml_escape("<x>") == "&lt;x&gt;"
+        assert xml_escape("\"q\"") == "&quot;q&quot;"
+        assert xml_escape("it's") == "it&apos;s"
+        # Numeric references: an entity reference would not survive
+        # attribute-value normalization.
+        assert xml_escape("a\tb") == "a&#9;b"
+        assert xml_escape("a\nb") == "a&#10;b"
+        assert xml_escape("a\rb") == "a&#13;b"
+
+    def test_xml_escape_does_not_double_escape_its_own_output(self):
+        """``&`` is replaced first, so the references added after it are safe."""
+        assert xml_escape("a\rb") == "a&#13;b"
+        assert xml_escape("&amp;") == "&amp;amp;"
 
     def test_resolve_export_file_refuses_nonempty_without_overwrite(self, tmp_path):
         dest = tmp_path / "out.graphml"

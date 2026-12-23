@@ -26,11 +26,28 @@ _XML_ESCAPE = (
     (">", "&gt;"),
     ('"', "&quot;"),
     ("'", "&apos;"),
+    # Tab, LF and CR have to become numeric character references or the parser
+    # rewrites them. XML normalizes a literal CR (or CRLF) in element content
+    # to LF (XML 1.0 section 2.11), and replaces every tab/LF/CR inside an
+    # *attribute* value with a space (section 3.3.3) — which silently rewrote
+    # node ids and could collapse distinct ids onto one. A character reference
+    # is exempt from both rules, so it survives the round trip verbatim.
+    ("\t", "&#9;"),
+    ("\n", "&#10;"),
+    ("\r", "&#13;"),
 )
 
 
 def xml_escape(value: Any) -> str:
-    """Escape XML special characters ``& < > " '`` in document order."""
+    """Escape XML markup characters and the whitespace a parser would rewrite.
+
+    ``& < > " '`` become entity references. Tab, LF and CR become numeric
+    character references so they survive attribute-value normalization and
+    line-ending normalization unchanged.
+
+    ``&`` is replaced first so the references this function introduces are not
+    escaped again.
+    """
     text = str(value)
     for src, dst in _XML_ESCAPE:
         text = text.replace(src, dst)
