@@ -837,3 +837,15 @@ def test_interactive_init_asks_for_a_separate_llm_for_jina():
     assert "EMBEDDING_ONLY_PROVIDERS" in source
     # The LLM is written from the resolved provider, not the menu choice.
     assert "provider=llm_provider," in source
+
+
+def test_aigrow_config_never_takes_the_openai_key(tmp_path, monkeypatch):
+    """OPENAI_API_KEY must not become the key of the aigrow gateway."""
+    monkeypatch.delenv("AIGROW_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-leave")
+    path = tmp_path / "config.toml"
+    path.write_text('[llm]\nprovider = "aigrow"\nmodel = "gpt-6.1-sol"\n')
+    config = ConfigManager(path)
+    assert config.get_llm_config().api_key == ""
+    assert config.validate()[0] is False

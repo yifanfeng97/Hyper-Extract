@@ -232,6 +232,16 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # AIGROW. OpenAI-compatible gateway for Claude, GPT, Gemini and Grok models
+    # under bare ids such as "gpt-6.1-sol" (list with prices, no key needed: GET
+    # https://aigrow.gg/v1/models). It has no embeddings API, so pair it with an
+    # OpenAI-compatible embedder. Some reasoning models there refuse the named
+    # tool_choice that method="function_calling" relies on; the default takes it.
+    "aigrow": {
+        "base_url": "https://aigrow.gg/v1",
+        "default_llm": "gpt-6.1-sol",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -283,6 +293,10 @@ EMBEDDING_ONLY_PROVIDERS = ("jina",)
 # OPENAI_API_KEY when their own env vars are unset.
 _NATIVE_LLM_PROVIDERS = ANTHROPIC_PROVIDERS + GOOGLE_PROVIDERS
 
+# OpenAI-compatible gateways that only take their own key. OPENAI_API_KEY is
+# never sent to them; a missing key is an error instead.
+_OWN_KEY_PROVIDERS = ("aigrow",)
+
 # Environment variables checked (in order) for each provider's API key.
 PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "anthropic": ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY"),
@@ -307,21 +321,32 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "aigrow": ("AIGROW_API_KEY",),
 }
 
 
 def _env_api_key(provider: str) -> str:
     """Return the first non-empty API key from the provider's env vars.
 
-    Falls back to OPENAI_API_KEY for OpenAI-compatible providers.
+    Falls back to OPENAI_API_KEY for OpenAI-compatible providers, except those
+    in _OWN_KEY_PROVIDERS.
     """
     for var in PROVIDER_API_KEY_ENV.get(provider, ()):
         value = os.environ.get(var, "")
         if value:
             return value
-    if provider not in _NATIVE_LLM_PROVIDERS:
+    if provider not in _NATIVE_LLM_PROVIDERS + _OWN_KEY_PROVIDERS:
         return os.environ.get("OPENAI_API_KEY", "")
     return ""
+
+
+def _require_own_key(provider: str, api_key: str) -> None:
+    """Raise when a provider that only takes its own key has none."""
+    if provider in _OWN_KEY_PROVIDERS and not api_key:
+        raise ValueError(
+            f"No API key found for '{provider}'. Set "
+            f"{PROVIDER_API_KEY_ENV[provider][0]}, or pass api_key=..."
+        )
 
 
 class CompatibleEmbeddings(Embeddings):
@@ -636,9 +661,12 @@ def create_llm(
     if provider == "deepseek" and "thinking" not in extra_body:
         extra_body["thinking"] = {"type": "disabled"}
 
+    resolved_key = config["api_key"] or _env_api_key(provider)
+    _require_own_key(provider, resolved_key)
+
     chat_kwargs: dict[str, Any] = {
         "model": config["model"],
-        "api_key": config["api_key"] or _env_api_key(provider),
+        "api_key": resolved_key,
         "base_url": config.get("base_url") or None,
         "temperature": config.get("temperature", 0),
     }
@@ -688,7 +716,8 @@ def create_embedder(
     base_url = config.get("base_url", "")
     uses_custom = bool(base_url and base_url.rstrip("/") != OPENAI_API_URL)
 
-    resolved_key = config["api_key"] or _env_api_key(config.get("provider", ""))
+    resolved_key = config["api_key"] or _env_api_key(provider)
+    _require_own_key(provider, resolved_key)
 
     if uses_custom:
         return CompatibleEmbeddings(
