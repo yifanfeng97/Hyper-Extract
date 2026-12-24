@@ -377,6 +377,33 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_aigrow(self):
+        """Create LLM with aigrow preset (OpenAI-compatible gateway)."""
+        llm = create_llm("aigrow", api_key="ag-test")
+        assert llm.model_name == "gpt-6.1-sol"
+        assert llm.openai_api_base == "https://aigrow.gg/v1"
+
+    def test_create_llm_aigrow_model_override(self):
+        """A bare AIGROW model id after the colon replaces the preset default."""
+        llm = create_llm("aigrow:grok-4.7", api_key="ag-test")
+        assert llm.model_name == "grok-4.7"
+        assert llm.openai_api_base == "https://aigrow.gg/v1"
+
+    def test_create_llm_aigrow_env_key(self, monkeypatch):
+        """AIGROW key is read from AIGROW_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("AIGROW_API_KEY", "ag-from-env")
+        llm = create_llm("aigrow")
+        assert llm.openai_api_key.get_secret_value() == "ag-from-env"
+
+    @pytest.mark.parametrize("factory", [create_llm, create_embedder])
+    def test_aigrow_never_takes_the_openai_key(self, monkeypatch, factory):
+        """Without AIGROW_API_KEY the preset fails; OPENAI_API_KEY is not sent."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-must-not-leave")
+        monkeypatch.delenv("AIGROW_API_KEY", raising=False)
+        with pytest.raises(ValueError, match="AIGROW_API_KEY"):
+            factory("aigrow")
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -1014,6 +1041,14 @@ class TestProviderPresets:
         preset = PROVIDER_PRESETS["martllm"]
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] is None
+
+    def test_aigrow_provider(self):
+        """AIGROW has its own preset (LLM only, no embedder)."""
+        assert "aigrow" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["aigrow"]
+        assert preset["base_url"] == "https://aigrow.gg/v1"
+        assert preset["default_llm"] == "gpt-6.1-sol"
         assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):
