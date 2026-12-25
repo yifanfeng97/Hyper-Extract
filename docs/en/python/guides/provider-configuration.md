@@ -1,6 +1,6 @@
 # Provider Configuration Guide
 
-Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, TrustedRouter, or local vLLM deployments. For embeddings it also supports Jina AI and AssetFeed.
+Configure Hyper-Extract to work with OpenAI, Bailian (Alibaba Cloud), DeepSeek, OrcaRouter, Atlas Cloud, Runcrate, Cerebras, Mistral AI, Moonshot (Kimi), Cheaper Inference, CloudGPU, TrustedRouter, Sidehop, or local vLLM deployments. For embeddings it also supports Jina AI and AssetFeed.
 
 ---
 
@@ -162,6 +162,33 @@ he config llm -p api-route -m gpt-6.1-sol
 he config embedder -p openai -m text-embedding-3-small
 ```
 
+### Sidehop
+
+[Sidehop](https://sidehop.com/) is an OpenAI-compatible API for open and uncensored models.
+Set `SIDEHOP_API_KEY` to a key from [your Sidehop dashboard](https://sidehop.com/dashboard/settings/keys/).
+The preset uses `https://api.sidehop.com/v1` and defaults to `glm-5.3`.
+Model ids have no vendor prefix. Configure an embedding provider separately:
+
+```python
+from hyperextract import create_client
+
+# Keys: SIDEHOP_API_KEY for the LLM, OPENAI_API_KEY for embeddings.
+llm, emb = create_client(
+    llm="sidehop",  # override with "sidehop:<model-id>"
+    embedder="openai:text-embedding-3-small",
+)
+```
+
+Use a model id from the [model list](https://sidehop.com/models/)
+(`deepseek-v4.1-flash-1214`, `glm-5.3-flash-uncensored`,
+`deepseek-v4.1-flash-1214-uncensored`, and others).
+For CLI configuration:
+
+```bash
+he config llm -p sidehop -m glm-5.3 -k your-sidehop-key
+he config embedder -p openai -m text-embedding-3-small -k sk-xxx
+```
+
 ### Ollama (local)
 ### Cerebras
 
@@ -317,6 +344,7 @@ print(f"Nodes: {len(graph.nodes)}, Edges: {len(graph.edges)}")
 | **Jina AI** (embedder) | `he config llm -p openai -k sk-xxx` + `he config embedder -p jina -k jina-xxx` |
 | **TrustedRouter** | `he config init -p trustedrouter -k your-trustedrouter-key` |
 | **AssetFeed** (embedder only) | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
+| **Sidehop** | `he config llm -p sidehop -m glm-5.3 -k your-sidehop-key` + `he config embedder -p openai -k sk-xxx` |
 | **vLLM** | `he config init` → select "local vLLM" |
 | **Mixed** (LLM=Bailian, Embedder=vLLM) | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
 

@@ -377,6 +377,27 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_sidehop(self):
+        """Create LLM with sidehop preset (OpenAI-compatible API)."""
+        llm = create_llm("sidehop", api_key="sidehop-test")
+        assert llm.model_name == "glm-5.3"
+        assert llm.openai_api_base == "https://api.sidehop.com/v1"
+
+    def test_create_llm_sidehop_model_override(self):
+        """A bare Sidehop model id after the colon replaces the default."""
+        llm = create_llm(
+            "sidehop:deepseek-v4.1-flash-1214-uncensored", api_key="sidehop-test"
+        )
+        assert llm.model_name == "deepseek-v4.1-flash-1214-uncensored"
+        assert llm.openai_api_base == "https://api.sidehop.com/v1"
+
+    def test_create_llm_sidehop_env_key(self, monkeypatch):
+        """Sidehop key is read from SIDEHOP_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("SIDEHOP_API_KEY", "sidehop-from-env")
+        llm = create_llm("sidehop")
+        assert llm.openai_api_key.get_secret_value() == "sidehop-from-env"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -1014,6 +1035,14 @@ class TestProviderPresets:
         preset = PROVIDER_PRESETS["martllm"]
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] is None
+
+    def test_sidehop_provider(self):
+        """Sidehop has its own preset (LLM only, no embedder)."""
+        assert "sidehop" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["sidehop"]
+        assert preset["base_url"] == "https://api.sidehop.com/v1"
+        assert preset["default_llm"] == "glm-5.3"
         assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):

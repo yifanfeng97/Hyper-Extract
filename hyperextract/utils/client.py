@@ -232,6 +232,15 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # Sidehop. OpenAI-compatible API for open and uncensored models. Model ids
+    # have no vendor prefix, e.g. "deepseek-v4.1-flash-1214-uncensored"
+    # (list: GET https://api.sidehop.com/v1/models). LLM only, so pair it with
+    # an OpenAI-compatible embedder.
+    "sidehop": {
+        "base_url": "https://api.sidehop.com/v1",
+        "default_llm": "glm-5.3",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -307,6 +316,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "sidehop": ("SIDEHOP_API_KEY",),
 }
 
 
