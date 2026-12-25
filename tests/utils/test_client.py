@@ -366,8 +366,8 @@ class TestCreateLLM:
 
     def test_create_llm_martllm_model_override(self):
         """A vendor-prefixed MartLLM model id after the colon is kept whole."""
-        llm = create_llm("martllm:openai/gpt-5.4-mini", api_key="ull-test")
-        assert llm.model_name == "openai/gpt-5.4-mini"
+        llm = create_llm("martllm:google/gemini-3.7-flash", api_key="ull-test")
+        assert llm.model_name == "google/gemini-3.7-flash"
         assert llm.openai_api_base == "https://api.martllm.com/v1"
 
     def test_create_llm_martllm_env_key(self, monkeypatch):
