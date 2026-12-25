@@ -72,6 +72,31 @@ he config init -p cloudgpu -k your-cloudgpu-key
 he config embedder -p openai
 ```
 
+### Sidehop
+
+[Sidehop](https://sidehop.com/) 是 OpenAI 兼容 API，提供开放模型与无审查（uncensored）模型。
+从 [Sidehop 控制台](https://sidehop.com/dashboard/settings/keys/) 获取密钥并设置环境变量 `SIDEHOP_API_KEY`。
+预设端点为 `https://api.sidehop.com/v1`，默认模型为 `glm-5.3`。
+模型 id 不带厂商前缀，嵌入模型需单独配置：
+
+```python
+from hyperextract import create_client
+
+# LLM 使用 SIDEHOP_API_KEY，嵌入模型使用 OPENAI_API_KEY。
+llm, emb = create_client(
+    llm="sidehop",  # 可用 "sidehop:<模型 ID>" 指定其他模型
+    embedder="openai:text-embedding-3-small",
+)
+```
+
+可用模型以[模型列表](https://sidehop.com/models/)为准（如 `deepseek-v4.1-flash-1214`、
+`glm-5.3-flash-uncensored`、`deepseek-v4.1-flash-1214-uncensored`）。CLI 配置示例：
+
+```bash
+he config llm -p sidehop -m glm-5.3 -k your-sidehop-key
+he config embedder -p openai -m text-embedding-3-small -k sk-xxx
+```
+
 ### OpenAI
 
 ```python
@@ -156,6 +181,7 @@ print(f"节点: {len(graph.nodes)}, 关系: {len(graph.edges)}")
 | **DeepSeek** | `he config llm -p deepseek -k sk-xxx` + `he config embedder -p openai -k sk-xxx` |
 | **CloudGPU** | `he config init -p cloudgpu -k your-cloudgpu-key` + `he config embedder -p openai -k sk-xxx` |
 | **AssetFeed**（仅嵌入器） | `he config embedder -p assetfeed -m assetfeed/assetfeed-embed-v1 -k your-assetfeed-key` + `he config llm -p openai -k sk-xxx` |
+| **Sidehop** | `he config llm -p sidehop -m glm-5.3 -k your-sidehop-key` + `he config embedder -p openai -k sk-xxx` |
 | **vLLM** | `he config init` → 选择「本地 vLLM」 |
 | **混合部署**（LLM=百炼 + Embedding=本地） | `he config llm -p bailian -k sk-xxx` + `he config embedder -p vllm -u http://localhost:8001/v1 -k dummy` |
 
