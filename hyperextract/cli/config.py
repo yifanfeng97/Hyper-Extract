@@ -223,7 +223,7 @@ class ConfigManager:
         """Resolve base_url from provider preset. Explicit value takes precedence."""
         if explicit_base_url:
             return explicit_base_url
-        if url := os.environ.get("OPENAI_BASE_URL"):
+        if provider != "xindu" and (url := os.environ.get("OPENAI_BASE_URL")):
             return url
         if provider in PROVIDER_PRESETS:
             preset_url = PROVIDER_PRESETS[provider].get("base_url")

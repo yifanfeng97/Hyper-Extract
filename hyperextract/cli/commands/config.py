@@ -487,6 +487,7 @@ def init(
         ("morse", "Morse", "https://inference.trymorse.ai/v1"),
         ("martllm", "MartLLM", "https://api.martllm.com/v1"),
         ("vllm", "本地 vLLM", "自定义地址"),
+        ("xindu", "Xindu", "https://xindu.xyz/v1"),
         ("custom", "其他 OpenAI 兼容接口", "自定义地址"),
     ]
     # Any preset missing from the curated list above is still selectable, so a

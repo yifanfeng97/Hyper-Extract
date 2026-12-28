@@ -19,6 +19,8 @@ he config [COMMAND] [OPTIONS]
 | `llm` | Configure LLM settings |
 | `embedder` | Configure embedder settings |
 
+Switching providers with `he config llm -p` or `he config embedder -p` clears the previous provider's saved key, URL and model for that service. Pass any overrides with the new provider. Editing the same provider keeps fields you omit.
+
 ---
 
 ## he config init
@@ -30,6 +32,7 @@ Initialize configuration. This is the **lazy one-step setup** — if you pass `-
 - **DeepSeek preset**: `deepseek-v4-flash` (LLM only — no embedder preset)
 - **Anthropic preset**: `claude-opus-4-8` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder)
 - **OrcaRouter preset**: `orcarouter/auto` (OpenAI-compatible gateway; key `ORCAROUTER_API_KEY`)
+- **Xindu preset**: `gpt-6.3-astra` (LLM only). [Get an API key](https://xindu.xyz) and set `XINDU_API_KEY`. Run `he config llm -p xindu` to keep your current embedder.
 - **Atlas Cloud preset**: `deepseek-ai/deepseek-v4-flash` (LLM only — no embedder preset, pair with an OpenAI-compatible embedder; key `ATLASCLOUD_API_KEY`)
 - **Runcrate preset**: `deepseek-ai/DeepSeek-V4.1-Flash` + `BAAI/bge-m3` (LLM and embedder on one key `RUNCRATE_API_KEY`)
 - **Ollama preset**: `gpt-oss:20b` + `embeddinggemma` on `http://localhost:11434/v1` (local; the key is required but ignored — pass any value, e.g. `-k ollama`)

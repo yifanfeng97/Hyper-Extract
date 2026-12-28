@@ -64,6 +64,10 @@ llm, emb = create_client("openai", api_key="sk-xxx")
 # Bailian
 llm, emb = create_client("bailian", api_key="sk-xxx")
 
+# Xindu uses Chat Completions with XINDU_API_KEY (default: gpt-6.3-astra).
+# OPENAI_API_KEY is used only by the separate OpenAI embedder here.
+llm, emb = create_client(llm="xindu", embedder="openai")
+
 # Anthropic (Claude) — LLM only; Anthropic has no embeddings API, so
 # pair it with an OpenAI-compatible embedder.
 # Keys: ANTHROPIC_API_KEY (or CLAUDE_API_KEY) for the LLM, OPENAI_API_KEY for embeddings.
