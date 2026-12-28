@@ -310,6 +310,14 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
 }
 
 
+def _same_provider(current: str, new: str) -> bool:
+    """Changing an alias does not change which service owns a saved key."""
+    return current == new or any(
+        current in aliases and new in aliases
+        for aliases in (ANTHROPIC_PROVIDERS, GOOGLE_PROVIDERS)
+    )
+
+
 def _env_api_key(provider: str) -> str:
     """Return the first non-empty API key from the provider's env vars.
 
@@ -498,16 +506,14 @@ def _parse_client_spec(
         Dict with keys: provider, model, base_url, api_key
     """
     if isinstance(spec, dict):
+        provider = spec.get("provider", "")
+        preset = PROVIDER_PRESETS.get(provider, {})
         return {
-            "provider": spec.get("provider", ""),
-            "model": spec.get("model", ""),
-            "base_url": spec.get("base_url", ""),
+            **spec,
+            "provider": provider,
+            "model": spec.get("model") or preset.get(f"default_{default_kind}") or "",
+            "base_url": spec.get("base_url") or preset.get("base_url") or "",
             "api_key": spec.get("api_key") or api_key,
-            **{
-                k: v
-                for k, v in spec.items()
-                if k not in ("provider", "model", "base_url", "api_key")
-            },
         }
 
     # Parse string shorthand: provider:model@url
@@ -567,6 +573,11 @@ def create_llm(
         >>> llm = create_llm({"provider": "bailian", "model": "qwen-plus", "temperature": 0.5})
     """
     config = _parse_client_spec(spec, api_key=api_key, default_kind="llm")
+    # The spec already selected the endpoint. Do not relabel it for key lookup.
+    if "provider" in kwargs and not _same_provider(
+        config["provider"], kwargs["provider"]
+    ):
+        raise ValueError("Conflicting provider in the LLM specification and arguments.")
     config.update(kwargs)
 
     provider = config.get("provider", "")

@@ -12,10 +12,11 @@ from typing import Any
 import tomli_w
 
 from hyperextract.utils.client import (
-    _NATIVE_LLM_PROVIDERS,
     LOCAL_PROVIDERS,
     PROVIDER_API_KEY_ENV,
     PROVIDER_PRESETS,
+    _env_api_key,
+    _same_provider,
 )
 
 logger = logging.getLogger(__name__)
@@ -26,22 +27,6 @@ _GROUP_OTHER_BITS = 0o077
 
 DEFAULT_CONFIG_DIR = Path.home() / ".he"
 DEFAULT_CONFIG_FILE = DEFAULT_CONFIG_DIR / "config.toml"
-
-
-def _env_api_key(provider: str) -> str:
-    """Return the first non-empty API key from the provider's env vars.
-
-    Falls back to OPENAI_API_KEY for OpenAI-compatible providers.
-    """
-    for var in PROVIDER_API_KEY_ENV.get(provider, ()):
-        value = os.environ.get(var, "")
-        if value:
-            return value
-    # Native-SDK providers must not borrow an OpenAI key; OpenAI-compatible
-    # ones may (same rule as utils.client._env_api_key).
-    if provider not in _NATIVE_LLM_PROVIDERS:
-        return os.environ.get("OPENAI_API_KEY", "")
-    return ""
 
 
 def _restrict_config_permissions(path: Path) -> None:
@@ -158,9 +143,11 @@ class LLMConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "LLMConfig":
+        provider = data.get("provider", "")
+        preset = PROVIDER_PRESETS.get(provider, {})
         return cls(
-            provider=data.get("provider", ""),
-            model=data.get("model", "gpt-4o-mini"),
+            provider=provider,
+            model=data.get("model", preset.get("default_llm") or cls.model),
             api_key=data.get("api_key", ""),
             base_url=data.get("base_url", ""),
         )
@@ -183,9 +170,11 @@ class EmbedderConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "EmbedderConfig":
+        provider = data.get("provider", "")
+        preset = PROVIDER_PRESETS.get(provider, {})
         return cls(
-            provider=data.get("provider", ""),
-            model=data.get("model", "text-embedding-3-small"),
+            provider=provider,
+            model=data.get("model", preset.get("default_embedder") or cls.model),
             api_key=data.get("api_key", ""),
             base_url=data.get("base_url", ""),
         )
@@ -234,6 +223,8 @@ class ConfigManager:
         """Resolve base_url from provider preset. Explicit value takes precedence."""
         if explicit_base_url:
             return explicit_base_url
+        if url := os.environ.get("OPENAI_BASE_URL"):
+            return url
         if provider in PROVIDER_PRESETS:
             preset_url = PROVIDER_PRESETS[provider].get("base_url")
             if preset_url is None:
@@ -250,10 +241,7 @@ class ConfigManager:
             provider=self.llm.provider,
             model=self.llm.model,
             api_key=self.llm.api_key or _env_api_key(self.llm.provider),
-            base_url=self._resolve_base_url(
-                self.llm.provider,
-                self.llm.base_url or os.environ.get("OPENAI_BASE_URL", ""),
-            ),
+            base_url=self._resolve_base_url(self.llm.provider, self.llm.base_url),
         )
         return config
 
@@ -264,8 +252,7 @@ class ConfigManager:
             model=self.embedder.model,
             api_key=self.embedder.api_key or _env_api_key(self.embedder.provider),
             base_url=self._resolve_base_url(
-                self.embedder.provider,
-                self.embedder.base_url or os.environ.get("OPENAI_BASE_URL", ""),
+                self.embedder.provider, self.embedder.base_url
             ),
         )
         return config
@@ -279,6 +266,8 @@ class ConfigManager:
     ) -> None:
         """Set LLM configuration."""
         if provider is not None:
+            if not _same_provider(self.llm.provider, provider):
+                self.llm = LLMConfig.from_dict({"provider": provider})
             self.llm.provider = provider
         if model:
             self.llm.model = model
@@ -297,6 +286,8 @@ class ConfigManager:
     ) -> None:
         """Set Embedder configuration."""
         if provider is not None:
+            if not _same_provider(self.embedder.provider, provider):
+                self.embedder = EmbedderConfig.from_dict({"provider": provider})
             self.embedder.provider = provider
         if model:
             self.embedder.model = model
@@ -333,10 +324,12 @@ class ConfigManager:
         if llm_config.provider in LOCAL_PROVIDERS:
             if not llm_config.base_url:
                 return False, f"Provider '{llm_config.provider}' requires base_url."
-        elif not llm_config.api_key:
+        elif not llm_config.api_key.strip():
+            env_names = PROVIDER_API_KEY_ENV.get(llm_config.provider)
+            hint = f"Set {env_names[0]} or run" if env_names else "Run"
             return (
                 False,
-                "LLM API key is not configured. Run 'he config llm --api-key YOUR_KEY'",
+                f"LLM API key is not configured. {hint} 'he config llm --api-key YOUR_KEY'",
             )
 
         if embedder_config.provider in LOCAL_PROVIDERS:
