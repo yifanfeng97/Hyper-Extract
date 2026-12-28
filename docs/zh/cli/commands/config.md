@@ -19,6 +19,8 @@ he config [COMMAND] [OPTIONS]
 | `llm` | 配置 LLM 设置 |
 | `embedder` | 配置嵌入模型设置 |
 
+使用 `he config llm -p` 或 `he config embedder -p` 切换供应商时，命令会清除该服务原先保存的密钥、地址和模型。如需自定义配置，请在切换时一并传入。编辑同一供应商时，未指定的字段保持不变。
+
 ---
 
 ## he config init
@@ -30,6 +32,7 @@ he config [COMMAND] [OPTIONS]
 - **DeepSeek preset**: `deepseek-v4-flash`（仅 LLM —— 无嵌入预设）
 - **Anthropic preset**: `claude-opus-4-8`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器）
 - **OrcaRouter preset**: `orcarouter/auto`（OpenAI 兼容网关；密钥 `ORCAROUTER_API_KEY`）
+- **Xindu 预设**使用 `gpt-6.3-astra`，仅配置大模型。[获取 API 密钥](https://xindu.xyz) 后设置环境变量 `XINDU_API_KEY`，再运行 `he config llm -p xindu`，即可保留现有的嵌入模型配置。
 - **Atlas Cloud preset**: `deepseek-ai/deepseek-v4-flash`（仅 LLM —— 无嵌入预设，请搭配 OpenAI 兼容嵌入器；密钥 `ATLASCLOUD_API_KEY`）
 - **Runcrate preset**: `deepseek-ai/DeepSeek-V4.1-Flash` + `BAAI/bge-m3`（LLM 与嵌入器共用一个密钥 `RUNCRATE_API_KEY`）
 - **Ollama preset**: `gpt-oss:20b` + `embeddinggemma`，地址 `http://localhost:11434/v1`（本地运行；密钥必填但会被忽略，可传任意值，如 `-k ollama`）

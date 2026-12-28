@@ -120,6 +120,11 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek-ai/deepseek-v4-flash",
         "default_embedder": None,
     },
+    "xindu": {
+        "base_url": "https://xindu.xyz/v1",
+        "default_llm": "gpt-6.3-astra",
+        "default_embedder": None,
+    },
     # Runcrate. OpenAI-compatible API for open models under vendor-prefixed ids
     # such as "deepseek-ai/DeepSeek-V4.1-Flash". It also serves embeddings, so
     # one key covers both the LLM and the embedder ("BAAI/bge-m3", 1024 dims).
@@ -298,6 +303,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "cerebras": ("CEREBRAS_API_KEY",),
     "jina": ("JINA_API_KEY",),
     "atlascloud": ("ATLASCLOUD_API_KEY",),
+    "xindu": ("XINDU_API_KEY",),
     "runcrate": ("RUNCRATE_API_KEY",),
     "ollama": ("OLLAMA_API_KEY",),
     "cloudgpu": ("CLOUDGPU_API_KEY",),
@@ -310,16 +316,25 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
 }
 
 
+def _same_provider(current: str, new: str) -> bool:
+    """Changing an alias does not change which service owns a saved key."""
+    return current == new or any(
+        current in aliases and new in aliases
+        for aliases in (ANTHROPIC_PROVIDERS, GOOGLE_PROVIDERS)
+    )
+
+
 def _env_api_key(provider: str) -> str:
     """Return the first non-empty API key from the provider's env vars.
 
-    Falls back to OPENAI_API_KEY for OpenAI-compatible providers.
+    Xindu and native providers require their own key. Other compatible
+    providers retain the OPENAI_API_KEY fallback.
     """
     for var in PROVIDER_API_KEY_ENV.get(provider, ()):
         value = os.environ.get(var, "")
         if value:
             return value
-    if provider not in _NATIVE_LLM_PROVIDERS:
+    if provider not in _NATIVE_LLM_PROVIDERS and provider != "xindu":
         return os.environ.get("OPENAI_API_KEY", "")
     return ""
 
@@ -498,16 +513,14 @@ def _parse_client_spec(
         Dict with keys: provider, model, base_url, api_key
     """
     if isinstance(spec, dict):
+        provider = spec.get("provider", "")
+        preset = PROVIDER_PRESETS.get(provider, {})
         return {
-            "provider": spec.get("provider", ""),
-            "model": spec.get("model", ""),
-            "base_url": spec.get("base_url", ""),
+            **spec,
+            "provider": provider,
+            "model": spec.get("model") or preset.get(f"default_{default_kind}") or "",
+            "base_url": spec.get("base_url") or preset.get("base_url") or "",
             "api_key": spec.get("api_key") or api_key,
-            **{
-                k: v
-                for k, v in spec.items()
-                if k not in ("provider", "model", "base_url", "api_key")
-            },
         }
 
     # Parse string shorthand: provider:model@url
@@ -567,6 +580,11 @@ def create_llm(
         >>> llm = create_llm({"provider": "bailian", "model": "qwen-plus", "temperature": 0.5})
     """
     config = _parse_client_spec(spec, api_key=api_key, default_kind="llm")
+    # The spec already selected the endpoint. Do not relabel it for key lookup.
+    if "provider" in kwargs and not _same_provider(
+        config["provider"], kwargs["provider"]
+    ):
+        raise ValueError("Conflicting provider in the LLM specification and arguments.")
     config.update(kwargs)
 
     provider = config.get("provider", "")
@@ -636,9 +654,13 @@ def create_llm(
     if provider == "deepseek" and "thinking" not in extra_body:
         extra_body["thinking"] = {"type": "disabled"}
 
+    resolved_key = config["api_key"] or _env_api_key(provider)
+    if provider == "xindu" and not resolved_key.strip():
+        raise ValueError("Set XINDU_API_KEY or pass api_key=... for Xindu.")
+
     chat_kwargs: dict[str, Any] = {
         "model": config["model"],
-        "api_key": config["api_key"] or _env_api_key(provider),
+        "api_key": resolved_key,
         "base_url": config.get("base_url") or None,
         "temperature": config.get("temperature", 0),
     }
@@ -670,6 +692,8 @@ def create_embedder(
     config = _parse_client_spec(spec, api_key=api_key, default_kind="embedder")
 
     provider = config.get("provider", "")
+    if provider == "xindu":
+        raise ValueError("The Xindu preset is LLM-only. Configure a separate embedder.")
     if provider in ANTHROPIC_PROVIDERS:
         raise ValueError(
             "Anthropic does not provide an embeddings API. Configure a separate "

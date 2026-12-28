@@ -63,6 +63,10 @@ llm, emb = create_client("openai", api_key="sk-xxx")
 # 百炼
 llm, emb = create_client("bailian", api_key="sk-xxx")
 
+# Xindu 使用 Chat Completions 接口和 XINDU_API_KEY，默认模型为 gpt-6.3-astra。
+# 本例中的 OPENAI_API_KEY 仅供独立的 OpenAI 嵌入器使用。
+llm, emb = create_client(llm="xindu", embedder="openai")
+
 # Anthropic (Claude) —— 仅 LLM；Anthropic 无嵌入接口，请搭配 OpenAI 兼容嵌入器。
 # 密钥：LLM 用 ANTHROPIC_API_KEY（或 CLAUDE_API_KEY），嵌入用 OPENAI_API_KEY。
 llm, emb = create_client(
