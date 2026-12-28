@@ -377,6 +377,25 @@ class TestCreateLLM:
         llm = create_llm("martllm")
         assert llm.openai_api_key.get_secret_value() == "ull-from-env"
 
+    def test_create_llm_voight(self):
+        """Create LLM with voight preset (OpenAI-compatible gateway)."""
+        llm = create_llm("voight", api_key="vk-test")
+        assert llm.model_name == "qwen/qwen3.8-27b"
+        assert llm.openai_api_base == "https://gateway.voight.xyz/v1"
+
+    def test_create_llm_voight_model_override(self):
+        """A vendor-prefixed Voight model id after the colon is kept whole."""
+        llm = create_llm("voight:z-ai/glm-5.3-flash", api_key="vk-test")
+        assert llm.model_name == "z-ai/glm-5.3-flash"
+        assert llm.openai_api_base == "https://gateway.voight.xyz/v1"
+
+    def test_create_llm_voight_env_key(self, monkeypatch):
+        """Voight key is read from VOIGHT_API_KEY, ahead of OPENAI_API_KEY."""
+        monkeypatch.setenv("OPENAI_API_KEY", "sk-openai-test")
+        monkeypatch.setenv("VOIGHT_API_KEY", "vk-from-env")
+        llm = create_llm("voight")
+        assert llm.openai_api_key.get_secret_value() == "vk-from-env"
+
     def test_create_llm_orcarouter(self):
         """Create LLM with orcarouter preset (OpenAI-compatible gateway)."""
         llm = create_llm("orcarouter", api_key="sk-test")
@@ -1014,6 +1033,14 @@ class TestProviderPresets:
         preset = PROVIDER_PRESETS["martllm"]
         assert preset["base_url"] == "https://api.martllm.com/v1"
         assert preset["default_llm"] == "deepseek/deepseek-v4.1-flash"
+        assert preset["default_embedder"] is None
+
+    def test_voight_provider(self):
+        """Voight has its own preset (LLM only, no embedder)."""
+        assert "voight" in PROVIDER_PRESETS
+        preset = PROVIDER_PRESETS["voight"]
+        assert preset["base_url"] == "https://gateway.voight.xyz/v1"
+        assert preset["default_llm"] == "qwen/qwen3.8-27b"
         assert preset["default_embedder"] is None
 
     def test_orcarouter_provider(self):

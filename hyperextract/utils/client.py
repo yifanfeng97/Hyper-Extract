@@ -232,6 +232,14 @@ PROVIDER_PRESETS: dict[str, dict[str, str | None]] = {
         "default_llm": "deepseek/deepseek-v4.1-flash",
         "default_embedder": None,
     },
+    # Voight. OpenAI-compatible gateway with vendor-prefixed model ids such as
+    # "qwen/qwen3.8-27b" (list: GET https://gateway.voight.xyz/v1/models).
+    # LLM only here, so pair it with an OpenAI-compatible embedder.
+    "voight": {
+        "base_url": "https://gateway.voight.xyz/v1",
+        "default_llm": "qwen/qwen3.8-27b",
+        "default_embedder": None,
+    },
     # Anthropic (Claude). Uses the native ChatAnthropic client, so base_url is
     # left empty (the SDK targets api.anthropic.com by default). Anthropic has
     # no embeddings API, hence default_embedder is None — pair it with an
@@ -307,6 +315,7 @@ PROVIDER_API_KEY_ENV: dict[str, tuple[str, ...]] = {
     "morse": ("MORSE_API_KEY",),
     "assetfeed": ("ASSETFEED_API_KEY",),
     "martllm": ("MARTLLM_API_KEY",),
+    "voight": ("VOIGHT_API_KEY",),
 }
 
 
